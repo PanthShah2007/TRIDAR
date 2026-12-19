@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
+import { assetUrl } from '../utils/assetUrl';
 
 interface DoorGateProps {
   open: boolean;
@@ -7,7 +8,7 @@ interface DoorGateProps {
   onEnter: () => void;
 }
 
-const HERO_DRONE_IMG = '/src/assets/images/tridar_hero_drone_1797675344430.jpg';
+const HERO_DRONE_IMG = assetUrl('/src/assets/images/tridar_hero_drone_1797675344430.jpg');
 
 export const DoorGate: React.FC<DoorGateProps> = ({ open, apiOnline, onEnter }) => {
   const [opening, setOpening] = useState(false);

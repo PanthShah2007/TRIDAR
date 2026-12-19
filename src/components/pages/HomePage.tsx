@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ArrowRight, ChevronDown } from 'lucide-react';
 import type { ProjectData } from '../../types';
 import { PointCloudBridge } from '../PointCloudBridge';
+import { assetUrl } from '../../utils/assetUrl';
 
 interface HomePageProps {
   data: ProjectData;
@@ -9,7 +10,7 @@ interface HomePageProps {
   onSelectDoor: (num: number) => void;
 }
 
-const HERO_DRONE_IMG = '/src/assets/images/tridar_hero_drone_1797675344430.jpg';
+const HERO_DRONE_IMG = assetUrl('/src/assets/images/tridar_hero_drone_1797675344430.jpg');
 
 const MARQUEE_ITEMS = [
   'Holybro X650 V2 · 4.30 kg AUW (T/W 1.79)',

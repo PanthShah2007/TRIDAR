@@ -11,6 +11,7 @@ import {
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
+import { assetUrl } from '../../utils/assetUrl';
 
 interface CadDrawingsPageProps {
   onSelectDoor: (num: number) => void;
@@ -30,7 +31,7 @@ interface CadDrawing {
   notes: string;
 }
 
-const PDF_URL = '/assets/aistudio/robofest2026_ideation_final_0d125581.pdf';
+const PDF_URL = assetUrl('/assets/aistudio/robofest2026_ideation_final_0d125581.pdf');
 
 const CAD_DRAWINGS: CadDrawing[] = [
   // ---- 11 Official CAD Drawing Sheets (Appendix B, Pages 51-56) ----
@@ -485,7 +486,7 @@ export const CadDrawingsPage: React.FC<CadDrawingsPageProps> = ({ onSelectDoor }
             <div className="relative bg-white border-b border-slate-200 dark:border-slate-800 p-2 sm:p-3 overflow-hidden">
               <div className={`w-full overflow-hidden rounded bg-white ${drawing.category === 'circuit' ? 'aspect-[16/10]' : 'aspect-[16/11]'}`}>
                 <img
-                  src={drawing.image}
+                  src={assetUrl(drawing.image)}
                   alt={`${drawing.ref} — ${drawing.title}`}
                   referrerPolicy="no-referrer"
                   loading={idx < 4 ? 'eager' : 'lazy'}
@@ -660,7 +661,7 @@ export const CadDrawingsPage: React.FC<CadDrawingsPageProps> = ({ onSelectDoor }
                 <ZoomIn className="h-4 w-4" />
               </button>
               <a
-                href={selected.image}
+                href={assetUrl(selected.image)}
                 download={`${selected.id}.png`}
                 title="Download PNG"
                 className="rounded-md border border-slate-700 bg-slate-900 hover:bg-slate-800 p-2 ml-1"
@@ -694,7 +695,7 @@ export const CadDrawingsPage: React.FC<CadDrawingsPageProps> = ({ onSelectDoor }
               }}
             >
               <img
-                src={selected.image}
+                src={assetUrl(selected.image)}
                 alt={`${selected.ref} — ${selected.title}`}
                 referrerPolicy="no-referrer"
                 className="w-full h-auto block bg-white"

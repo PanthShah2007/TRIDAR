@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { AlertTriangle, ArrowLeft, ArrowRight, Cpu, Maximize2, X } from 'lucide-react';
 import type { HardwareComponent, VariantRule } from '../../types';
+import { assetUrl } from '../../utils/assetUrl';
 
 interface HardwarePageProps {
   components: HardwareComponent[];
@@ -65,7 +66,7 @@ export const HardwarePage: React.FC<HardwarePageProps> = ({
           >
             <div className="relative aspect-[4/3] w-full overflow-hidden bg-slate-100 dark:bg-slate-900">
               <img
-                src={comp.image}
+                src={assetUrl(comp.image)}
                 alt={`${comp.name} — ${comp.subtitle}`}
                 referrerPolicy="no-referrer"
                 className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
@@ -270,7 +271,7 @@ export const HardwarePage: React.FC<HardwarePageProps> = ({
           >
             <div className="relative aspect-[16/9] max-h-[320px] w-full bg-slate-900">
               <img
-                src={selected.image}
+                src={assetUrl(selected.image)}
                 alt={selected.name}
                 referrerPolicy="no-referrer"
                 className="h-full w-full object-cover"
