@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowLeft, ChevronDown, ExternalLink, Mail, RotateCcw } from 'lucide-react';
+import { ArrowLeft, Check, ChevronDown, Copy, ExternalLink, Mail, RotateCcw } from 'lucide-react';
 import type { Mentors, ProjectMeta, TeamMember } from '../../types';
 
 interface TeamPageProps {
@@ -42,6 +42,17 @@ export const TeamPage: React.FC<TeamPageProps> = ({
   } | null>(null);
   const [showChecklist, setShowChecklist] = useState(false);
   const [checked, setChecked] = useState<boolean[]>(() => PREFLIGHT_CHECKS.map(() => false));
+  const [copiedLink, setCopiedLink] = useState(false);
+
+  const handleCopyGithub = async () => {
+    try {
+      await navigator.clipboard.writeText(meta.github);
+      setCopiedLink(true);
+      window.setTimeout(() => setCopiedLink(false), 1800);
+    } catch {
+      setCopiedLink(false);
+    }
+  };
 
   const toggleCheck = (i: number) => {
     setChecked((prev) => prev.map((v, idx) => (idx === i ? !v : v)));
@@ -159,14 +170,25 @@ export const TeamPage: React.FC<TeamPageProps> = ({
                 >
                   LinkedIn <ExternalLink className="h-3 w-3" />
                 </a>
-                <a
-                  href={meta.github}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-slate-700 dark:text-slate-300 hover:underline"
-                >
-                  GitHub <ExternalLink className="h-3 w-3" />
-                </a>
+                <span className="inline-flex items-center gap-1.5">
+                  <a
+                    href={meta.github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-slate-700 dark:text-slate-300 hover:underline"
+                  >
+                    GitHub <ExternalLink className="h-3 w-3" />
+                  </a>
+                  <button
+                    type="button"
+                    onClick={handleCopyGithub}
+                    title="Copy link"
+                    aria-label="Copy GitHub link"
+                    className="inline-flex items-center justify-center rounded p-0.5 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
+                  >
+                    {copiedLink ? <Check className="h-3 w-3 text-emerald-500" /> : <Copy className="h-3 w-3" />}
+                  </button>
+                </span>
                 <a
                   href={`mailto:${meta.email}`}
                   className="inline-flex items-center gap-1 text-[#ea580c] dark:text-[#ff5c1b] hover:underline"
