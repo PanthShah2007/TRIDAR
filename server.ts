@@ -343,13 +343,13 @@ app.post('/api/inquiry', async (req: Request, res: Response) => {
 
 app.get('/api/inquiries', async (req: Request, res: Response) => {
   res.setHeader('Cache-Control', 'no-store');
-  const configuredToken = process.env.ADMIN_TOKEN || '';
+  const configuredToken = (process.env.ADMIN_TOKEN || '').trim().replace(/^(['"])(.*)\1$/, '$2');
   if (!configuredToken) {
     return res.status(503).json({ error: 'ADMIN_TOKEN is not configured on the server.' });
   }
   const auth = String(req.headers.authorization || '');
   const match = auth.match(/^Bearer\s+(.+)$/i);
-  const given = Buffer.from(match ? match[1] : '');
+  const given = Buffer.from((match ? match[1] : '').trim());
   const expected = Buffer.from(configuredToken);
   if (given.length !== expected.length || !crypto.timingSafeEqual(given, expected)) {
     return res.status(401).json({ error: 'Invalid admin token.' });

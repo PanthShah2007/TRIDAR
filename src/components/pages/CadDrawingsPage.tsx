@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -6,7 +6,9 @@ import {
   ChevronRight,
   Download,
   ExternalLink,
+  LayoutGrid,
   Maximize2,
+  Rows2,
   X,
   ZoomIn,
   ZoomOut,
@@ -349,19 +351,75 @@ const I2C_MAP = [
 
 export const CadDrawingsPage: React.FC<CadDrawingsPageProps> = ({ onSelectDoor }) => {
   const [filter, setFilter] = useState<CadCategory>('all');
+  const [viewMode, setViewMode] = useState<'large' | 'grid'>('large');
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
   const [zoom, setZoom] = useState<number>(1);
+  const [viewportWidth, setViewportWidth] = useState<number>(1180);
+  const [isDragging, setIsDragging] = useState<boolean>(false);
+
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+  const dragRef = useRef<{ active: boolean; startX: number; startY: number; scrollLeft: number; scrollTop: number }>({
+    active: false,
+    startX: 0,
+    startY: 0,
+    scrollLeft: 0,
+    scrollTop: 0,
+  });
 
   const visible =
     filter === 'all' ? CAD_DRAWINGS : CAD_DRAWINGS.filter((d) => d.category === filter);
 
   const selected = selectedIdx !== null ? visible[selectedIdx] ?? null : null;
 
+  const clampZoom = (next: number) => Math.min(3, Math.max(1, Number(next.toFixed(2))));
+
+  const applyZoom = (nextZoom: number) => {
+    const clamped = clampZoom(nextZoom);
+    const el = scrollRef.current;
+    if (el && el.scrollWidth > 0 && el.scrollHeight > 0 && clamped !== zoom) {
+      const ratioX = (el.scrollLeft + el.clientWidth / 2) / el.scrollWidth;
+      const ratioY = (el.scrollTop + el.clientHeight / 2) / el.scrollHeight;
+      setZoom(clamped);
+      window.requestAnimationFrame(() => {
+        if (!scrollRef.current) return;
+        const sc = scrollRef.current;
+        if (clamped === 1) {
+          sc.scrollLeft = 0;
+          sc.scrollTop = 0;
+        } else {
+          sc.scrollLeft = Math.max(0, ratioX * sc.scrollWidth - sc.clientWidth / 2);
+          sc.scrollTop = Math.max(0, ratioY * sc.scrollHeight - sc.clientHeight / 2);
+        }
+      });
+    } else {
+      setZoom(clamped);
+    }
+  };
+
   useEffect(() => {
     setSelectedIdx(null);
     setZoom(1);
   }, [filter]);
 
+  // Measure lightbox viewport width & lock body scroll while viewer is open
+  useEffect(() => {
+    if (selectedIdx === null) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const updateWidth = () => {
+      const w = scrollRef.current?.clientWidth || window.innerWidth;
+      setViewportWidth(Math.max(320, w));
+    };
+    updateWidth();
+    window.addEventListener('resize', updateWidth);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('resize', updateWidth);
+    };
+  }, [selectedIdx]);
+
+  // Keyboard shortcuts for full-screen CAD viewer
   useEffect(() => {
     if (selectedIdx === null) return;
     const onKey = (e: KeyboardEvent) => {
@@ -376,11 +434,58 @@ export const CadDrawingsPage: React.FC<CadDrawingsPageProps> = ({ onSelectDoor }
         e.stopPropagation();
         setSelectedIdx((i) => (i === null ? null : (i - 1 + visible.length) % visible.length));
         setZoom(1);
+      } else if (e.key === '+' || e.key === '=') {
+        e.preventDefault();
+        setZoom((z) => clampZoom(z + 0.25));
+      } else if (e.key === '-' || e.key === '_') {
+        e.preventDefault();
+        setZoom((z) => clampZoom(z - 0.25));
+      } else if (e.key === '0') {
+        e.preventDefault();
+        setZoom(1);
       }
     };
     window.addEventListener('keydown', onKey, true);
     return () => window.removeEventListener('keydown', onKey, true);
   }, [selectedIdx, visible.length]);
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (zoom <= 1 || e.button !== 0) return;
+    const sc = scrollRef.current;
+    if (!sc) return;
+    dragRef.current = {
+      active: true,
+      startX: e.clientX,
+      startY: e.clientY,
+      scrollLeft: sc.scrollLeft,
+      scrollTop: sc.scrollTop,
+    };
+    setIsDragging(true);
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!dragRef.current.active || !scrollRef.current) return;
+    const dx = e.clientX - dragRef.current.startX;
+    const dy = e.clientY - dragRef.current.startY;
+    scrollRef.current.scrollLeft = dragRef.current.scrollLeft - dx;
+    scrollRef.current.scrollTop = dragRef.current.scrollTop - dy;
+  };
+
+  const handlePointerUp = () => {
+    dragRef.current.active = false;
+    setIsDragging(false);
+  };
+
+  const handleWheelZoom = (e: React.WheelEvent<HTMLDivElement>) => {
+    if (!(e.ctrlKey || e.metaKey)) return;
+    e.preventDefault();
+    const delta = e.deltaY < 0 ? 0.25 : -0.25;
+    applyZoom(zoom + delta);
+  };
+
+  const baseSheetWidth = Math.max(300, Math.min(viewportWidth - 48, 1320));
+  const scaledSheetWidth = Math.round(baseSheetWidth * zoom);
 
   return (
     <div className="page-enter space-y-10 pb-8">
@@ -464,13 +569,41 @@ export const CadDrawingsPage: React.FC<CadDrawingsPageProps> = ({ onSelectDoor }
             </button>
           ))}
         </div>
-        <span className="font-mono-data text-xs text-slate-500 dark:text-slate-400">
-          Original Rev. B / C sheets · Click any drawing to zoom
-        </span>
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="inline-flex items-center gap-1 rounded-lg bg-slate-200/80 dark:bg-slate-800/90 p-1">
+            <button
+              type="button"
+              onClick={() => setViewMode('large')}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer ${
+                viewMode === 'large'
+                  ? 'bg-white dark:bg-slate-950 text-slate-900 dark:text-white shadow-sm'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+              }`}
+            >
+              <Rows2 className="h-3.5 w-3.5" />
+              Large
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('grid')}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer ${
+                viewMode === 'grid'
+                  ? 'bg-white dark:bg-slate-950 text-slate-900 dark:text-white shadow-sm'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+              }`}
+            >
+              <LayoutGrid className="h-3.5 w-3.5" />
+              Grid
+            </button>
+          </div>
+          <span className="font-mono-data text-xs text-slate-500 dark:text-slate-400">
+            Click any drawing to zoom 100%–300%
+          </span>
+        </div>
       </div>
 
-      {/* CAD Drawing Gallery — Always crisp white drafting background so drawings look identical to the PDF */}
-      <section className="grid gap-6 md:grid-cols-2">
+      {/* CAD Drawing Gallery — Large default view keeps every label sharp and readable */}
+      <section className={viewMode === 'large' ? 'grid gap-8 grid-cols-1' : 'grid gap-6 md:grid-cols-2'}>
         {visible.map((drawing, idx) => (
           <article
             key={drawing.id}
@@ -479,23 +612,29 @@ export const CadDrawingsPage: React.FC<CadDrawingsPageProps> = ({ onSelectDoor }
               setZoom(1);
             }}
             className={`group flex flex-col overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/92 dark:bg-[#0b0f17]/92 hover:border-[#ff5c1b] transition-all cursor-pointer ${
-              drawing.category === 'circuit' ? 'md:col-span-2' : ''
+              viewMode === 'grid' && drawing.category === 'circuit' ? 'md:col-span-2' : ''
             }`}
           >
-            {/* Original crisp white CAD paper surface */}
-            <div className="relative bg-white border-b border-slate-200 dark:border-slate-800 p-2 sm:p-3 overflow-hidden">
-              <div className={`w-full overflow-hidden rounded bg-white ${drawing.category === 'circuit' ? 'aspect-[16/10]' : 'aspect-[16/11]'}`}>
+            {/* Original crisp white CAD paper surface at natural aspect ratio */}
+            <div className="relative bg-white border-b border-slate-200 dark:border-slate-800 p-3 sm:p-5 overflow-hidden">
+              <div className="w-full overflow-hidden rounded bg-white flex items-center justify-center">
                 <img
                   src={assetUrl(drawing.image)}
                   alt={`${drawing.ref} — ${drawing.title}`}
                   referrerPolicy="no-referrer"
-                  loading={idx < 4 ? 'eager' : 'lazy'}
-                  className="h-full w-full object-contain bg-white transition-transform duration-300 group-hover:scale-[1.02]"
+                  loading={idx < 3 ? 'eager' : 'lazy'}
+                  className={`block w-full h-auto bg-white object-contain ${
+                    viewMode === 'large'
+                      ? 'max-h-[82vh]'
+                      : drawing.category === 'circuit'
+                        ? 'max-h-[620px]'
+                        : 'max-h-[380px]'
+                  }`}
                 />
               </div>
-              <span className="absolute right-4 top-4 inline-flex items-center gap-1 rounded-md bg-slate-950/82 px-2.5 py-1.5 text-[11px] font-mono-data text-white opacity-90 group-hover:opacity-100 transition-opacity">
-                <Maximize2 className="h-3 w-3" />
-                Zoom
+              <span className="absolute right-5 top-5 inline-flex items-center gap-1.5 rounded-md bg-slate-950/88 px-3 py-1.5 text-[11px] font-mono-data text-white shadow-sm group-hover:bg-[#ff5c1b] transition-colors">
+                <Maximize2 className="h-3.5 w-3.5" />
+                Open &amp; zoom 300%
               </span>
             </div>
 
@@ -640,31 +779,55 @@ export const CadDrawingsPage: React.FC<CadDrawingsPageProps> = ({ onSelectDoor }
               <h3 className="text-sm sm:text-base font-bold truncate">{selected.title}</h3>
             </div>
 
-            <div className="flex items-center gap-1.5">
+            <div className="flex flex-wrap items-center gap-1.5">
               <button
                 type="button"
-                onClick={() => setZoom((z) => Math.max(1, Number((z - 0.5).toFixed(1))))}
+                onClick={() => applyZoom(zoom - 0.25)}
+                disabled={zoom <= 1}
                 aria-label="Zoom out"
-                className="rounded-md border border-slate-700 bg-slate-900 hover:bg-slate-800 p-2 cursor-pointer"
+                title="Zoom out (-)"
+                className="rounded-md border border-slate-700 bg-slate-900 hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed p-2 cursor-pointer"
               >
                 <ZoomOut className="h-4 w-4" />
               </button>
-              <span className="font-mono-data text-xs w-12 text-center text-slate-300">
-                {Math.round(zoom * 100)}%
-              </span>
+              {[1, 1.5, 2, 3].map((preset) => (
+                <button
+                  key={preset}
+                  type="button"
+                  onClick={() => applyZoom(preset)}
+                  className={`rounded-md border px-2.5 py-1.5 font-mono-data text-xs transition-colors cursor-pointer ${
+                    Math.abs(zoom - preset) < 0.05
+                      ? 'border-[#ff5c1b] bg-[#ff5c1b] text-white font-semibold'
+                      : 'border-slate-700 bg-slate-900 text-slate-200 hover:bg-slate-800'
+                  }`}
+                >
+                  {Math.round(preset * 100)}%
+                </button>
+              ))}
               <button
                 type="button"
-                onClick={() => setZoom((z) => Math.min(3, Number((z + 0.5).toFixed(1))))}
+                onClick={() => applyZoom(zoom + 0.25)}
+                disabled={zoom >= 3}
                 aria-label="Zoom in"
-                className="rounded-md border border-slate-700 bg-slate-900 hover:bg-slate-800 p-2 cursor-pointer"
+                title="Zoom in (+)"
+                className="rounded-md border border-slate-700 bg-slate-900 hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed p-2 cursor-pointer"
               >
                 <ZoomIn className="h-4 w-4" />
               </button>
               <a
                 href={assetUrl(selected.image)}
+                target="_blank"
+                rel="noopener noreferrer"
+                title="Open full resolution image"
+                className="rounded-md border border-slate-700 bg-slate-900 hover:bg-slate-800 p-2 ml-1"
+              >
+                <ExternalLink className="h-4 w-4" />
+              </a>
+              <a
+                href={assetUrl(selected.image)}
                 download={`${selected.id}.png`}
                 title="Download PNG"
-                className="rounded-md border border-slate-700 bg-slate-900 hover:bg-slate-800 p-2 ml-1"
+                className="rounded-md border border-slate-700 bg-slate-900 hover:bg-slate-800 p-2"
               >
                 <Download className="h-4 w-4" />
               </a>
@@ -682,23 +845,34 @@ export const CadDrawingsPage: React.FC<CadDrawingsPageProps> = ({ onSelectDoor }
             </div>
           </div>
 
-          {/* Scrollable white CAD drafting sheet canvas */}
+          {/* True scrollable & drag-to-pannable CAD canvas (no flexbox shrink or corner clipping) */}
           <div
-            className="flex-1 overflow-auto p-4 sm:p-8 flex items-center justify-center"
+            ref={scrollRef}
             onClick={(e) => e.stopPropagation()}
+            onWheel={handleWheelZoom}
+            onPointerDown={handlePointerDown}
+            onPointerMove={handlePointerMove}
+            onPointerUp={handlePointerUp}
+            onPointerCancel={handlePointerUp}
+            onPointerLeave={handlePointerUp}
+            className={`flex-1 overflow-auto bg-[#0c111b] p-4 sm:p-6 select-none ${
+              zoom > 1 ? (isDragging ? 'cursor-grabbing' : 'cursor-grab') : 'cursor-zoom-in'
+            }`}
           >
             <div
-              className="bg-white rounded-lg shadow-2xl p-2 sm:p-3 transition-transform duration-150 origin-top"
+              onDoubleClick={() => applyZoom(zoom < 1.9 ? 2 : zoom < 2.9 ? 3 : 1)}
+              className="mx-auto shrink-0 rounded-lg bg-white p-2 sm:p-3 shadow-2xl"
               style={{
-                width: zoom === 1 ? 'min(100%, 1180px)' : `${zoom * 100}%`,
-                maxWidth: zoom === 1 ? '1180px' : 'none',
+                width: `${scaledSheetWidth}px`,
+                minWidth: `${scaledSheetWidth}px`,
               }}
             >
               <img
                 src={assetUrl(selected.image)}
                 alt={`${selected.ref} — ${selected.title}`}
                 referrerPolicy="no-referrer"
-                className="w-full h-auto block bg-white"
+                draggable={false}
+                className="block w-full h-auto bg-white"
               />
             </div>
           </div>
