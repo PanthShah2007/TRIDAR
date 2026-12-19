@@ -1,0 +1,184 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-display: 'Archivo', system-ui, sans-serif;
+    --font-body: 'Public Sans', system-ui, sans-serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+    color-scheme: light;
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-body);
+  }
+
+  body {
+    background-color: #f4f6fa;
+    color: #0b1120;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    transition: background-color 220ms ease, color 220ms ease;
+  }
+
+  html.dark body {
+    background-color: #05070a;
+    color: #f1f5f9;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  .font-mono-data {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  :focus-visible {
+    outline: 2px solid #ea580c;
+    outline-offset: 2px;
+  }
+
+  html.dark :focus-visible {
+    outline-color: #ff5c1b;
+  }
+}
+
+/* Smooth modern page entrance */
+@keyframes pageReveal {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.page-enter > * {
+  animation: pageReveal 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.page-enter > *:nth-child(2) {
+  animation-delay: 65ms;
+}
+.page-enter > *:nth-child(3) {
+  animation-delay: 130ms;
+}
+.page-enter > *:nth-child(4) {
+  animation-delay: 195ms;
+}
+.page-enter > *:nth-child(5) {
+  animation-delay: 260ms;
+}
+
+/* Single-line smooth spec marquee */
+@keyframes specMarquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: specMarquee 34s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+/* Subtle horizontal shimmer for the vault divider */
+@keyframes dividerScan {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  20%, 80% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+}
+
+.vault-scan-line {
+  animation: dividerScan 2.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+/* Precision slider styling */
+input[type='range'].precision-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 999px;
+  background: #cbd5e1;
+  outline: none;
+}
+
+html.dark input[type='range'].precision-slider {
+  background: #273244;
+}
+
+input[type='range'].precision-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: #ea580c;
+  border: 2px solid #ffffff;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.28);
+  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html.dark input[type='range'].precision-slider::-webkit-slider-thumb {
+  background: #ff5c1b;
+  border-color: #05070a;
+}
+
+input[type='range'].precision-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+}
+
+input[type='range'].precision-slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: #ea580c;
+  border: 2px solid #ffffff;
+  cursor: pointer;
+}
+
+html.dark input[type='range'].precision-slider::-moz-range-thumb {
+  background: #ff5c1b;
+  border-color: #05070a;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-marquee,
+  .vault-scan-line,
+  .page-enter > * {
+    animation: none !important;
+  }
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+  }
+}

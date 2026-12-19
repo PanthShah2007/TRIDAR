@@ -1,0 +1,13 @@
+{
+  "name": "tridar-hangar",
+  "version": "1.0.0",
+  "description": "TRIDAR // Protocol 01 - hardware-synchronized tri-sensor inspection drone site with a zero-dependency Node backend",
+  "private": true,
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

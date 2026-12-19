@@ -1,0 +1,6 @@
+{
+  "name": "TRIDAR",
+  "description": "Hardware-synchronized tri-sensor structural inspection drones with 170 MHz GNSS-locked LiDAR, RGB, and thermal capture.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

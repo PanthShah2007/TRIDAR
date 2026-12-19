@@ -1,0 +1,278 @@
+{
+  "meta": {
+    "name": "TRIDAR",
+    "tagline": "Tri-sensor structural inspection drone",
+    "edition": "Edition 2 · December 2026",
+    "org": "Incubation Centre, Nirma University",
+    "location": "Ahmedabad, Gujarat, India",
+    "category": "DGCA Small Category · 4.30 kg AUW",
+    "linkedin": "https://www.linkedin.com/in/panth-shah-445144389",
+    "github": "https://github.com/PanthShah2007",
+    "email": "panthshah2007@gmail.com"
+  },
+  "heroSpecs": [
+    { "label": "Take-off weight", "value": "4.30 kg", "detail": "0.70 kg tri-sensor head · T/W 1.79" },
+    { "label": "Flight time", "value": "~17 min", "detail": "To 40% RTL · 9–10 min sorties" },
+    { "label": "Pixel detail", "value": "0.58 mm", "detail": "At 6 m stand-off · 0.39 mm @ 4 m" },
+    { "label": "Build budget", "value": "₹2,46,799", "detail": "Fits ₹2.5L · ₹3,201 buffer" }
+  ],
+  "components": [
+    {
+      "id": "unitree-l2",
+      "category": "Sensors",
+      "name": "Unitree 4D LiDAR L2",
+      "subtitle": "360° × 96° solid-state LiDAR with built-in IMU",
+      "image": "/src/assets/images/part_lidar_mid360_1797675344703.jpg",
+      "role": "Captures metric 3D geometry of bridge decks, girders, piers, and spalling while its onboard IMU drives Point-LIO odometry.",
+      "cost": "₹53,525 (incl. GST)",
+      "supplier": "Robu · 25–30 day lead",
+      "avoid": "Unitree L1 (lower accuracy and range)",
+      "specs": [
+        { "k": "Field of view", "v": "360° H × 96° V" },
+        { "k": "Point rate", "v": "64,000 pts/s" },
+        { "k": "Accuracy", "v": "±2 cm" },
+        { "k": "Mass / Link", "v": "230 g · Ethernet (192.168.1.2)" }
+      ]
+    },
+    {
+      "id": "rpi-hq-cam",
+      "category": "Sensors",
+      "name": "Raspberry Pi HQ Camera",
+      "subtitle": "12.3 MP Sony IMX477 + 16 mm C-mount lens",
+      "image": "/src/assets/images/part_rgb_camera_1797675342875.jpg",
+      "role": "Native CSI capture on Raspberry Pi 5 at 10 fps. Resolves 0.58 mm/pixel at 6 m stand-off (0.39 mm at 4 m) for crack width measurement.",
+      "cost": "₹4,919 + ₹2,800 lens",
+      "supplier": "Robu / Robocraze",
+      "avoid": "M12-mount variant (different lenses)",
+      "specs": [
+        { "k": "Sensor / Res", "v": "Sony IMX477 · 4,056 × 3,040" },
+        { "k": "Pixel / Format", "v": "1.55 µm · 6.29 × 4.71 mm" },
+        { "k": "Lens / GSD", "v": "16 mm C-mount · 0.58 mm/px @ 6 m" },
+        { "k": "Mass", "v": "50 g body + ~60 g lens" }
+      ]
+    },
+    {
+      "id": "infiray-tiny1c",
+      "category": "Sensors",
+      "name": "InfiRay Tiny1-C",
+      "subtitle": "Radiometric LWIR thermal imaging core",
+      "image": "/src/assets/images/part_thermal_core_1797675347005.jpg",
+      "role": "Maps temperature per pixel (stored as °C × 100 in 256 × 384 radiometric mode) to expose hidden moisture and concrete delamination.",
+      "cost": "₹9,500",
+      "supplier": "Alton Industries · 2–4 weeks",
+      "avoid": "Non-radiometric 256 × 192 image-only output",
+      "specs": [
+        { "k": "Resolution", "v": "256 × 192 / 256 × 384 radiometric" },
+        { "k": "Sensitivity", "v": "< 50 mK NETD (8–14 µm LWIR)" },
+        { "k": "Workbench test", "v": "±0.03 °C map accuracy" },
+        { "k": "Mass / Link", "v": "~25 g · USB 3 UVC breakout" }
+      ]
+    },
+    {
+      "id": "pixhawk-m10",
+      "category": "Compute & Control",
+      "name": "Pixhawk 6C Mini + Micro M10",
+      "subtitle": "ArduCopter 4.7 H7 flight controller & GNSS",
+      "image": "/src/assets/images/part_gnss_zedf9p_1797675343204.jpg",
+      "role": "Runs EKF3 state estimation, cascaded PID loops, failsafes, geofence (100 m / 30 m), and sends GPS time via MAVLink SYSTEM_TIME.",
+      "cost": "₹28,313 (with PM02 V3)",
+      "supplier": "MG Super Labs + Robocraze",
+      "avoid": "PM02D/PM03D digital power module or GPS without compass",
+      "specs": [
+        { "k": "Autopilot", "v": "ArduCopter 4.7 · H7 dual-IMU" },
+        { "k": "Power module", "v": "PM02 V3 analog (BATT_MONITOR=4)" },
+        { "k": "GNSS / Compass", "v": "u-blox M10 + IST8310 (SERIAL4)" },
+        { "k": "Radio / RC", "v": "RP3 V2 ELRS 2.4 GHz (TELEM2)" }
+      ]
+    },
+    {
+      "id": "rpi5-companion",
+      "category": "Compute & Control",
+      "name": "Raspberry Pi 5 + NVMe Stack",
+      "subtitle": "Onboard recorder & master software clock",
+      "image": "/src/assets/images/part_sync_board_1797675348634.jpg",
+      "role": "Runs Ubuntu 24.04 + ROS 2 Jazzy + chrony, keeping LiDAR, HQ camera, and thermal core synchronized within milliseconds to one GPS clock.",
+      "cost": "₹13,700 (Pi + NVMe + UBEC)",
+      "supplier": "Robu · In stock",
+      "avoid": "Powering the Pi from Pixhawk (use dedicated 5 V 5 A UBEC)",
+      "specs": [
+        { "k": "Board / RAM", "v": "Raspberry Pi 5 · 4 GB + cooler" },
+        { "k": "Storage", "v": "M.2 HAT+ 256 GB NVMe + 64 GB SD" },
+        { "k": "Power", "v": "Dedicated 5 V 5 A UBEC" },
+        { "k": "Flight link", "v": "MAVLink 2 @ 921,600 baud (TELEM1)" }
+      ]
+    },
+    {
+      "id": "holybro-x650",
+      "category": "Airframe & Power",
+      "name": "Holybro X650 V2 ARF Kit",
+      "subtitle": "650 mm carbon Quad-X + P42A 6S3P pack",
+      "image": "/src/assets/images/tridar_hero_drone_1797675344430.jpg",
+      "role": "Pre-installed folding carbon airframe with MN4014 330KV motors, Tekko32 45A ESCs, and Gemfan 1555 carbon props rated to 6.3 kg.",
+      "cost": "₹1,03,609 kit + ₹12,449 pack",
+      "supplier": "Geekobot (GB-DRFC-1108) + Robu",
+      "avoid": "Frame-only kit or low-current 3C Li-ion pack",
+      "specs": [
+        { "k": "Frame / Props", "v": "650 mm carbon · Gemfan 1555" },
+        { "k": "Motors / ESCs", "v": "4× MN4014 330KV · Tekko32 45A" },
+        { "k": "Battery", "v": "P42A 22.2 V 12.6 Ah 6S3P (110 A)" },
+        { "k": "Hover / AUW", "v": "22.4 A · 4.30 kg (~17 min RTL)" }
+      ]
+    }
+  ],
+  "variantRules": [
+    { "item": "Airframe", "correct": "Holybro X650 V2 ARF kit (motors, ESCs, props pre-installed)", "avoid": "X650 frame-only kit" },
+    { "item": "Power module", "correct": "PM02 V3 (analog)", "avoid": "PM02D or PM03D (digital — incompatible)" },
+    { "item": "GPS module", "correct": "Holybro Micro M10 with IST8310 compass", "avoid": "GPS modules without a compass" },
+    { "item": "Receiver", "correct": "RadioMaster RP3 V2 (diversity antennas)", "avoid": "RP1 / RP2 / RP3 V1" },
+    { "item": "Battery pack", "correct": "Pro-Range P42A 6S3P 12,600 mAh (110 A high-current)", "avoid": "Low-current 3C packs (sag under load)" },
+    { "item": "RGB Camera", "correct": "Raspberry Pi HQ Camera C/CS mount", "avoid": "M12-mount version" },
+    { "item": "LiDAR", "correct": "Unitree 4D LiDAR L2 (±2 cm)", "avoid": "Unitree L1 (lower accuracy & range)" }
+  ],
+  "demoVideos": [
+    {
+      "id": "lidar-bridge",
+      "youtubeId": "OrfLViO_rHo",
+      "title": "Bridge LiDAR point cloud accuracy demo",
+      "source": "Rock Robotic · Reference field flight",
+      "summary": "Real-world bridge girder LiDAR capture illustrating 3D point-cloud registration checked against survey ground control."
+    },
+    {
+      "id": "thermal-deck",
+      "youtubeId": "OWkMUtjSuKE",
+      "title": "Infrared bridge deck delamination inspection",
+      "source": "MnDOT Research Services · Field test",
+      "summary": "Thermographic bridge deck field testing showing subsurface concrete delamination invisible to ordinary RGB photography."
+    }
+  ],
+  "nhaiContext": {
+    "title": "Why June 2021 changed highway audits in India",
+    "summary": "In June 2021, the National Highways Authority of India (NHAI) mandated monthly drone video surveys across pre-construction, construction, and O&M stages—archived chronologically on NHAI's Data Lake portal alongside Network Survey Vehicles (NSV).",
+    "gap": "Plain drone footage records visual progress for disputes, but cannot measure millimetre cracks, quantify spalling volumes, or map subsurface damp patches. TRIDAR pairs 3D LiDAR, high-res RGB, and radiometric thermal into one geo-referenced defect register.",
+    "highlights": [
+      "Joint field recording logged with the Supervision Consultant's Team Leader",
+      "Chronological monthly comparisons archived on NHAI's Data Lake portal",
+      "Evidence-grade defect registers supporting PWD/NHAI audits and maintenance"
+    ]
+  },
+  "faq": [
+    { "q": "What is TRIDAR?", "a": "TRIDAR is a 4.30 kg bridge-inspection drone built on the Holybro X650 V2 platform with ArduCopter 4.7. It carries a Unitree 4D LiDAR L2, Raspberry Pi HQ Camera (12.3 MP), and InfiRay Tiny1-C thermal core synchronized to one GPS-locked clock on a Raspberry Pi 5." },
+    { "q": "How does the Edition 2 time sync work?", "a": "One clock, one epoch, one truth: the Pixhawk 6C Mini sends GPS time via MAVLink SYSTEM_TIME to the Raspberry Pi 5, kept steady by chrony. Every LiDAR scan, photo, and thermal frame is stamped within milliseconds, verified via gyro cross-correlation (sync_check.py)." },
+    { "q": "How fine a crack can TRIDAR measure?", "a": "With the 16 mm C-mount lens on the IMX477 HQ camera, one pixel covers 0.58 mm at 6 m stand-off and 0.39 mm at 4 m. On the December 2026 practice wall test, measure.py measured a 24.0 mm crack as 24.3 mm." },
+    { "q": "How long does it fly on one battery?", "a": "With the Pro-Range P42A 6S3P 12.6 Ah pack and 0.70 kg sensor head (4.30 kg AUW), realistic hover time to the 40% RTL trigger is about 17 minutes (22 min bare). Missions are planned in safe 9–10 minute sorties." },
+    { "q": "Is it legal to fly in India under DGCA rules?", "a": "At 4.30 kg, TRIDAR falls in the DGCA 'Small' category (2–25 kg) under Drone Rules 2021. It requires DigitalSky UIN registration, a Remote Pilot Certificate (RPC), third-party insurance, green-zone clearance (TRIDAR caps height at 30 m vs 120 m limit), and PWD/NHAI permission for public bridges." },
+    { "q": "Why did the team pick 4.3 kg instead of 5.5 kg?", "a": "In the October 2026 Gazebo + ArduPilot SITL safety suite (31/34 passed), the earlier 5.5 kg design showed only T/W 1.40 on the 330KV motors. Slimming the head to 0.70 kg raised T/W to 1.79 on T-Motor's cautious test data—giving comfortable control margin." },
+    { "q": "What is the total build budget?", "a": "₹2,46,799 including GST against a ₹2,50,000 budget (₹3,201 remaining buffer). Smart substitutions cut ₹82,541 vs the first plan while keeping all three sensors, flight safety, and ArduPilot compatibility." },
+    { "q": "Who reviews the final structural report?", "a": "TRIDAR records calibrated evidence in a 3D defect register (CloudCompare + CSV with crack mm, ΔT °C, and coordinates). Structural severity sign-off is performed by qualified civil engineers including advisors from Geo Dynamics." }
+  ],
+  "stats": [
+    { "n": 172545, "dec": 0, "l": "Bridges & Culverts", "d": "On India's national highways still checked primarily by eye." },
+    { "text": "60–70%", "l": "Cost Is Access", "d": "Scaffolding, ropes, and cranes just to reach the inspection face." },
+    { "pre": "₹", "n": 24000, "dec": 0, "suf": " Cr", "l": "India Market (2034)", "d": "Projected drone services market growing ~8.5% annually." },
+    { "pre": "₹", "n": 1.06, "dec": 2, "suf": " Cr/yr", "l": "Year 3 Target", "d": "Gujarat & western India focus, ~200 audits per year." }
+  ],
+  "compare": {
+    "cols": ["Criteria", "People & Scaffolding", "Ordinary Drone Firms", "Big Firms (Asteria/Skylark)", "TRIDAR"],
+    "rows": [
+      ["Access Cost", "Costly & risky", "Low", "Low", "Low"],
+      ["What It Sees", "Eyes & hammer", "Camera, maybe heat", "RGB + Heat (apart)", "LiDAR + RGB + Thermal"],
+      ["Alignment", "N/A", "By hand", "Rough software", "1 GPS-locked epoch"],
+      ["Cost / Structure", "₹1.5–4 lakh", "₹15–40k", "₹50k–1.5 lakh", "₹35–60k"],
+      ["Turnaround", "3–6 weeks", "~1 week", "1–2 weeks", "5 working days"]
+    ]
+  },
+  "roadmap": [
+    { "m": "7 Dec 2026", "t": "Order Phase 1", "d": "Order Geekobot X650 ARF kit, Pixhawk 6C Mini, PM02, Micro M10, ELRS radio, and P42A pack. Thrust-test one motor." },
+    { "m": "Late Dec – Early Jan", "t": "Bench & Bare Hovers", "d": "Assemble bare drone, props-off checks, tethered 2 m hover, AltHold/Loiter vibration logs, and AutoTune." },
+    { "m": "11 Jan 2027", "t": "Sensor Head & Pi 5", "d": "Order HQ camera, 16 mm lens, Tiny1-C, Pi 5, NVMe (Unitree L2 ordered mid-Dec due to 25–30 day lead)." },
+    { "m": "Feb 2027+", "t": "Inspection Flights", "d": "Mount 0.7 kg head, re-tune harmonic notch & AutoTune, fly first 10 min sorties, fund field kit from first paid job." }
+  ],
+  "budget": {
+    "total": 250000,
+    "planned": 246799,
+    "buffer": 3201,
+    "phase1": 158855,
+    "phase3": 87944,
+    "totalSaved": 82541,
+    "groups": [
+      { "n": "Holybro X650 V2 ARF kit (Geekobot)", "short": "X650 ARF airframe", "v": 103609, "c": "#FF5C1B" },
+      { "n": "Unitree 4D LiDAR L2 (Robu)", "short": "Unitree L2 LiDAR", "v": 53525, "c": "#38BDF8" },
+      { "n": "Pixhawk 6C Mini + PM02 V3 + Micro M10", "short": "Autopilot & GNSS", "v": 28313, "c": "#818CF8" },
+      { "n": "Cameras, lens & carbon head mount", "short": "RGB, thermal & mount", "v": 20719, "c": "#34D399" },
+      { "n": "Raspberry Pi 5, NVMe HAT+ & UBEC", "short": "Companion Pi 5", "v": 13700, "c": "#FBBF24" },
+      { "n": "Pro-Range P42A 6S3P 12.6 Ah + adapter", "short": "Battery & adapter", "v": 12749, "c": "#F472B6" },
+      { "n": "ELRS radio, RP3 V2, cells & consumables", "short": "Radio & wiring", "v": 14184, "c": "#94A3B8" }
+    ],
+    "purchaseSchedule": [
+      { "id": 1, "item": "Holybro X650 ARF kit (X650 V2, 4× MN4014 330KV, Tekko32 45A, 1555 props)", "phase": "Phase 1", "orderBy": "7 Dec 2026", "qty": 1, "unit": 103609, "total": 103609, "supplier": "Geekobot (GB-DRFC-1108)", "leadTime": "2–4 weeks", "notes": "Prepaid; confirm 2 CW + 2 CCW props" },
+      { "id": 2, "item": "Pixhawk 6C Mini + PM02 V3 + Holybro Micro M10 GPS w/ compass", "phase": "Phase 1", "orderBy": "7 Dec 2026", "qty": 1, "unit": 28313, "total": 28313, "supplier": "MG Super Labs + Robocraze", "leadTime": "In stock", "notes": "Bought as 3 parts vs ₹30,869 combo" },
+      { "id": 3, "item": "RadioMaster Pocket ELRS transmitter (Mode 2)", "phase": "Phase 1", "orderBy": "7 Dec 2026", "qty": 1, "unit": 8319, "total": 8319, "supplier": "Zbotic (AI7233)", "leadTime": "In stock", "notes": "₹7,050 + 18% GST" },
+      { "id": 4, "item": "RadioMaster RP3 V2 ELRS 2.4 GHz receiver", "phase": "Phase 1", "orderBy": "7 Dec 2026", "qty": 1, "unit": 2750, "total": 2750, "supplier": "Robu (1862716)", "leadTime": "In stock", "notes": "Diversity antennas" },
+      { "id": 5, "item": "Molicel INR18650-P30B cells (for Pocket radio)", "phase": "Phase 1", "orderBy": "7 Dec 2026", "qty": 2, "unit": 450, "total": 900, "supplier": "Wintronix", "leadTime": "10–12 weeks", "notes": "Or Robu ₹599 in stock" },
+      { "id": 6, "item": "Pro-Range P42A 22.2 V 12,600 mAh 6S3P Li-ion (110 A, XT90)", "phase": "Phase 1", "orderBy": "7 Dec 2026", "qty": 1, "unit": 12449, "total": 12449, "supplier": "Robu (2040213)", "leadTime": "Low stock", "notes": "Second pack added when funds allow" },
+      { "id": 7, "item": "XT90-to-XT60 adapter / XT90 lead", "phase": "Phase 1", "orderBy": "7 Dec 2026", "qty": 1, "unit": 300, "total": 300, "supplier": "Robu", "leadTime": "In stock", "notes": "Estimate" },
+      { "id": 8, "item": "6S balance charger (HTRC C150)", "phase": "Phase 1", "orderBy": "7 Dec 2026", "qty": 0, "unit": 4939, "total": 0, "supplier": "Robu", "leadTime": "—", "notes": "Using lab's 6S Li-ion charger" },
+      { "id": 9, "item": "Fire-resistant battery bag", "phase": "Phase 1", "orderBy": "7 Dec 2026", "qty": 1, "unit": 799, "total": 799, "supplier": "Probots", "leadTime": "In stock", "notes": "Mandatory charging safety" },
+      { "id": 10, "item": "Wiring & mounting consumables (XT60, 12 AWG, heat shrink, M3)", "phase": "Phase 1", "orderBy": "7 Dec 2026", "qty": 1, "unit": 1216, "total": 1216, "supplier": "Robu / Zbotic", "leadTime": "In stock", "notes": "Standoffs, ties, dampers" },
+      { "id": 11, "item": "DIY smoke stopper (12 V bulb in series + XT60)", "phase": "Phase 1", "orderBy": "7 Dec 2026", "qty": 1, "unit": 200, "total": 200, "supplier": "Local shop", "leadTime": "Same day", "notes": "Same job as ₹944 unit" },
+      { "id": 12, "item": "Unitree 4D LiDAR L2 (360° × 96°, ±2 cm, 64k pts/s, IMU, 230 g)", "phase": "Phase 3", "orderBy": "11 Jan 2027", "qty": 1, "unit": 53525, "total": 53525, "supplier": "Robu", "leadTime": "25–30 days", "notes": "Order early (mid-Dec)" },
+      { "id": 13, "item": "Raspberry Pi HQ Camera, 12.3 MP IMX477, C/CS mount", "phase": "Phase 3", "orderBy": "11 Jan 2027", "qty": 1, "unit": 4919, "total": 4919, "supplier": "Robu", "leadTime": "In stock", "notes": "Native CSI on Pi 5" },
+      { "id": 14, "item": "16 mm C-mount lens for HQ camera", "phase": "Phase 3", "orderBy": "11 Jan 2027", "qty": 1, "unit": 2800, "total": 2800, "supplier": "Robu / Robocraze", "leadTime": "In stock", "notes": "~0.58 mm/px at 6 m" },
+      { "id": 15, "item": "InfiRay Tiny1-C thermal core + breakout", "phase": "Phase 3", "orderBy": "11 Jan 2027", "qty": 1, "unit": 9500, "total": 9500, "supplier": "Alton Industries", "leadTime": "2–4 weeks", "notes": "Radiometric core" },
+      { "id": 16, "item": "Light sensor-head mount (2 mm carbon plate, cradles, dampers)", "phase": "Phase 3", "orderBy": "11 Jan 2027", "qty": 1, "unit": 3500, "total": 3500, "supplier": "Robu / In-house", "leadTime": "1 week", "notes": "Target payload ~0.7–0.8 kg" },
+      { "id": 17, "item": "Raspberry Pi 5 4 GB + active cooler", "phase": "Phase 3", "orderBy": "11 Jan 2027", "qty": 1, "unit": 7200, "total": 7200, "supplier": "Robu", "leadTime": "In stock", "notes": "Ubuntu 24.04 + ROS 2 Jazzy" },
+      { "id": 18, "item": "M.2 HAT+ with 256 GB NVMe SSD", "phase": "Phase 3", "orderBy": "11 Jan 2027", "qty": 1, "unit": 4500, "total": 4500, "supplier": "Robu", "leadTime": "In stock", "notes": "Enough for multiple sorties" },
+      { "id": 19, "item": "5 V 5 A UBEC, 64 GB industrial microSD, harness", "phase": "Phase 3", "orderBy": "11 Jan 2027", "qty": 1, "unit": 2000, "total": 2000, "supplier": "Robu", "leadTime": "In stock", "notes": "Clean Pi power" },
+      { "id": 20, "item": "1 TB rugged SSD (field copy)", "phase": "Phase 4", "orderBy": "8 Feb 2027", "qty": 0, "unit": 5500, "total": 0, "supplier": "Retail", "leadTime": "In stock", "notes": "Deferred until first paid job" },
+      { "id": 21, "item": "Calibration board (camera + thermal)", "phase": "Phase 4", "orderBy": "8 Feb 2027", "qty": 0, "unit": 5500, "total": 0, "supplier": "In-house", "leadTime": "1–2 weeks", "notes": "Deferred until first paid job" },
+      { "id": 22, "item": "Field case, tripod, landing pad", "phase": "Phase 4", "orderBy": "8 Feb 2027", "qty": 0, "unit": 3500, "total": 0, "supplier": "Retail", "leadTime": "In stock", "notes": "Deferred until first paid job" }
+    ],
+    "costCuts": [
+      { "saving": "Pi HQ camera instead of Hikrobot", "amount": 18081, "how": "12.3 MP native on Pi 5; needs good daylight" },
+      { "saving": "Spares deferred (motor, ESC, props)", "amount": 15597, "how": "Order only if damaged" },
+      { "saving": "Field kit deferred (SSD, board, case)", "amount": 14500, "how": "Fund from first paid job" },
+      { "saving": "One battery instead of two", "amount": 12449, "how": "Recharge between sorties initially" },
+      { "saving": "Unitree L2 instead of Livox Mid-360", "amount": 10475, "how": "Firm Indian price; ±2 cm accuracy" },
+      { "saving": "Lab's 6S charger used", "amount": 4939, "how": "Avoids buying HTRC C150" },
+      { "saving": "Pixhawk + PM02 + M10 bought separately", "amount": 2556, "how": "Identical hardware vs combo" },
+      { "saving": "256 GB NVMe instead of 512 GB", "amount": 2000, "how": "Sufficient for multi-sortie days" },
+      { "saving": "16 mm lens instead of 25 mm Computar", "amount": 1200, "how": "Wider FOV, ~0.58 mm/px @ 6 m" },
+      { "saving": "DIY smoke stopper", "amount": 744, "how": "12 V bulb in series + XT60" }
+    ]
+  },
+  "fusionSteps": [
+    { "step": "01", "title": "Calibrate lens", "command": "python3 calib_camera.py --images ~/practice/calib_photos --cols 9 --rows 6 --square-mm 40", "result": "0.152 px error · f = 1349.4 px (0.05% off true 1350 px)", "plain": "Finds exact lens focal length and distortion so every 3D laser point projects onto the right pixel.", "verified": "Tested end-to-end" },
+    { "step": "02", "title": "Measure time delay", "command": "python3 sync_check.py --a l2_gyro.csv --b pixhawk_gyro.csv", "result": "Match quality 1.00 · B late by 23.5 ms (true hidden delay: 23 ms)", "plain": "Cross-correlates fast twists felt by both Unitree L2 and Pixhawk IMUs to lock clocks within 1 ms.", "verified": "Within 1 ms" },
+    { "step": "03", "title": "Colorize 3D cloud", "command": "python3 colorize.py --map PCD/scans.pcd --traj trajectory.csv --frames photos/frames.csv", "result": "139,215 / 310,000 points coloured (44.9% seen · 99% accurate)", "plain": "Skips occluded background points and projects crisp RGB colour onto every visible structural face.", "verified": "99% colour fit" },
+    { "step": "04", "title": "Thermal map overlay", "command": "python3 colorize.py --mode thermal --frames thermal/frames.csv --camera calib/thermal.yaml", "result": "118,120 points mapped · 30.1–32.6 °C ambient · ±0.03 °C accuracy", "plain": "Stores real temperature floats per point so CloudCompare filters damp patches (+4 °C) cleanly.", "verified": "±0.03 °C" },
+    { "step": "05", "title": "Align to Earth (ENU)", "command": "python3 align_gps.py --traj trajectory.csv --gps gps.csv --map coloured.ply", "result": "North 37.1° (true 37°) · 81 open-sky fixes · 1.02 m median residual", "plain": "Discards poor under-deck GPS fixes and rotates the rigid LiDAR cloud onto East-North-Up coordinates.", "verified": "Within 0.4°" },
+    { "step": "06", "title": "Measure crack width", "command": "python3 measure.py --map PCD/scans.pcd --photo IMG_0021.jpg", "result": "Measured 24.3 mm vs true 24.0 mm · mapped at (6.00, 3.00, 2.26) m", "plain": "Uses exact LiDAR range to turn pixel clicks directly into millimetres and logs rows to defect_register.csv.", "verified": "0.3 mm delta" }
+  ],
+  "testLadder": [
+    { "n": 1, "title": "Computer simulation", "check": "SITL + Gazebo Harmonic (31/34 passed Oct 2026)" },
+    { "n": 2, "title": "Bench tests (props off)", "check": "Smoke stopper, motor order, failsafe → RTL" },
+    { "n": 3, "title": "Tethered 2 m hover", "check": "30 s rope-checked spool-up, ~17–18 A bare" },
+    { "n": 4, "title": "Free hover (Stabilize)", "check": "No payload, smooth 1–2 m, warm touch check" },
+    { "n": 5, "title": "AltHold & Loiter", "check": "VIBE < 30 m/s², hover throttle learned" },
+    { "n": 6, "title": "Notch filter + AutoTune", "check": "Filter ~73 Hz peaks, moderate AGGR 0.05–0.10" },
+    { "n": 7, "title": "Failsafes & geofence", "check": "RTL switch, 100 m / 30 m fence, battery low" },
+    { "n": 8, "title": "0.7 kg dummy → real head", "check": "Confirm ~22.4 A hover & T/W margin" },
+    { "n": 9, "title": "Short AUTO mission", "check": "Open ground track, smooth RTL & land" },
+    { "n": 10, "title": "First inspection sortie", "check": "≤ 10 min flight, full fused dataset logged" }
+  ],
+  "faults": [
+    { "id": "F1", "label": "Hairline deck crack", "size": "0.58 mm/px", "sensor": "RGB" },
+    { "id": "F2", "label": "Damp / hollow girder patch", "size": "+4 °C ΔT", "sensor": "Thermal" },
+    { "id": "F3", "label": "Spalling on pier P1", "size": "±2 cm 3D", "sensor": "LiDAR" }
+  ],
+  "team": [
+    { "role": "Hardware · Aircraft & Flight", "name": "Panth Shah", "id": "25BEC121 · ECE", "d": "Holybro X650 V2 integration, power chain, thrust testing, rigid sensor mount, and flight tests.", "links": true },
+    { "role": "Hardware · Timing & Integration", "name": "Manas Shukla", "id": "25BEC110 · ECE", "d": "Synchronization architecture, sensor electrical integration, wiring validation, and bench diagnostics." },
+    { "role": "Software · Autopilot & Pi 5", "name": "Prem Shah", "id": "25BEC122 · ECE", "d": "ArduCopter 4.7 setup, Raspberry Pi 5 ROS 2 Jazzy recorder, chrony GPS clock sync, and SITL suite." },
+    { "role": "Software · Sensor Fusion & AI", "name": "Tanishk Joshi", "id": "25BAM059 · AI & ML", "d": "Point-LIO mapping, RGB/thermal colorization, crack measurement pipeline, and defect reports." }
+  ],
+  "mentors": {
+    "faculty": "Dr. Bhupendra D. Fataniya · Incubation Centre, Institute of Technology, Nirma University",
+    "advisors": "Dr. Jaykumar Shukla & Mr. Ravikiran Vaidya (Geo Dynamics)"
+  }
+}

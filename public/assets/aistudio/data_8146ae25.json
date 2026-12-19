@@ -1,0 +1,92 @@
+{
+  "meta": {
+    "name": "TRIDAR",
+    "creator": "Panth Shah",
+    "roll": "25BEC121",
+    "dept": "Electronics & Communication Engineering",
+    "org": "Institute of Technology, Nirma University",
+    "linkedin": "https://www.linkedin.com/in/panth-shah-445144389",
+    "github": "https://github.com/PanthShah2007",
+    "email": "panthshah2007@gmail.com"
+  },
+  "ticker": [
+    "LiDAR · Livox Mid-360",
+    "RGB · Hikrobot CS060 · 0.3 mm @ 3 m",
+    "THERMAL · InfiRay Tiny1-C",
+    "GPS · u-blox ZED-F9P",
+    "SYNC · STM32G431 @ 170 MHz",
+    "REPORT IN 5 WORKING DAYS",
+    "NHAI-MANDATED DRONE VIDEO SINCE JUNE 2021",
+    "PATENT PENDING"
+  ],
+  "faq": [
+    { "q": "What is TRIDAR?", "a": "TRIDAR is a hardware-synchronized drone platform carrying a LiDAR laser scanner, a sharp RGB camera, and a thermal heat camera. We fly one survey and deliver a 3D fault model and engineer-signed report." },
+    { "q": "How accurate is the 3D scan?", "a": "Our sharp camera picks up cracks as fine as <strong>0.3 mm from 3 metres away</strong>. Because all three sensors are locked to GPS satellite time in hardware, the 3D shape, photo, and heat map align automatically." },
+    { "q": "Is it safe and legal in India / NHAI?", "a": "Yes. Since June 2021, NHAI already requires monthly drone videos for national highway projects. We keep people off dangerous scaffolding and follow DGCA licensing and registration in Months 10–14." },
+    { "q": "How much does an inspection cost?", "a": "Typical pricing is <strong>Rs 35,000–60,000 per structural audit</strong> (average Rs 45,000), compared to Rs 1.5–4 lakh for traditional scaffolding and manual inspection." },
+    { "q": "How long does the report take?", "a": "<strong>5 working days</strong> from flight to finished, engineer-signed report with fault sizes, exact locations, 3D model, and comparison with the previous visit." },
+    { "q": "How does it compare to scaffolding?", "a": "60–70% of traditional inspection cost is just getting a person close enough. TRIDAR cuts turnaround from <strong>3–6 weeks to 5 days</strong> and detects hidden damp/hollow patches below the surface." },
+    { "q": "Who signs the final report?", "a": "Qualified structural engineers. We are collaborating with <strong>Dr. Jaykumar Shukla</strong> and <strong>Mr. Ravikiran Vaidya</strong> (principal engineers at Geo Dynamics) to review and sign every report from the first paid job." },
+    { "q": "Can we book a demo or partner?", "a": "Absolutely! Use the contact form in Door 06, email <a href=\"mailto:panthshah2007@gmail.com\">panthshah2007@gmail.com</a>, or connect on LinkedIn to schedule a briefing or pilot audit." }
+  ],
+  "stats": [
+    { "n": 172545, "dec": 0, "l": "Bridges & Culverts", "d": "On India's national highways still checked by eye.", "c": "cy" },
+    { "text": "60–70%", "l": "Cost Is Access", "d": "Scaffolding, ropes, and cranes just to reach the spot.", "c": "co" },
+    { "pre": "Rs ", "n": 24000, "dec": 0, "suf": " Cr", "l": "India Market (2034)", "d": "Growing ~8.5% every year across drone services.", "c": "am" },
+    { "pre": "Rs ", "n": 1.06, "dec": 2, "suf": " Cr/yr", "l": "Year 3 Target", "d": "Gujarat & western India, ~200 jobs a year.", "c": "li" }
+  ],
+  "compare": {
+    "cols": ["Criteria", "People & Scaffolding", "Ordinary Drone Firms", "Big Firms (Asteria/Skylark)", "TRIDAR"],
+    "rows": [
+      ["Access Cost", "Costly & risky", "Low", "Low", "Low"],
+      ["What It Sees", "Eyes & hammer", "Camera, maybe heat", "RGB + Heat (apart)", "Shape + RGB + Heat"],
+      ["Alignment", "N/A", "By hand", "Rough software", "Matched in hardware"],
+      ["Cost / Structure", "Rs 1.5–4 lakh", "Rs 15–40k", "Rs 50k–1.5 lakh", "Rs 35–60k"],
+      ["Turnaround", "3–6 weeks", "~1 week", "1–2 weeks", "5 working days"]
+    ]
+  },
+  "roadmap": [
+    { "m": "Months 1–4", "t": "Bench Proof", "d": "Prove the timing board on a bench. File the provisional patent.", "c": "cy" },
+    { "m": "Months 5–9", "t": "Build & Fly", "d": "Build the drone and test fly on campus buildings.", "c": "bl" },
+    { "m": "Months 10–14", "t": "First Paid Jobs", "d": "Licence, registration, software pipeline, first paying audits.", "c": "am" },
+    { "m": "Months 15–18", "t": "Scale & Patent", "d": "10 paying customers. Full patent filed.", "c": "co" }
+  ],
+  "budget": {
+    "total": 250000,
+    "spare": 12000,
+    "groups": [
+      { "n": "The three sensors (LiDAR, RGB, thermal)", "short": "Sensors", "v": 100500, "c": "cy" },
+      { "n": "What flies it (motors, frame, FC, GPS, RC)", "short": "Flying hardware", "v": 75800, "c": "bl" },
+      { "n": "Site gear (batteries, charger, case, tripod, pad)", "short": "Site gear", "v": 25000, "c": "am" },
+      { "n": "Onboard recorder (SBC + fast drive)", "short": "Onboard recorder", "v": 15700, "c": "vi" },
+      { "n": "Report gear (rugged drive + calibration board)", "short": "Report & calibration", "v": 11000, "c": "em" },
+      { "n": "Sync board (1 of 5) + rigid mount", "short": "Timing board & mount", "v": 10000, "c": "li" }
+    ],
+    "timing": [
+      { "n": "Circuit board, 5 assembled (4-layer)", "v": 3500 },
+      { "n": "Precision crystal (0.5 ppm)", "v": 650 },
+      { "n": "STM32G431 processor", "v": 450 },
+      { "n": "Connectors, USB, LEDs", "v": 230 },
+      { "n": "Resistors & capacitors", "v": 150 },
+      { "n": "Clean power supply", "v": 110 },
+      { "n": "Signal buffers × 4", "v": 90 },
+      { "n": "Surge protection × 8", "v": 80 },
+      { "n": "Two MOSFETs", "v": 20 }
+    ]
+  },
+  "faults": [
+    { "id": "F1", "label": "Hairline deck crack", "size": "0.3 mm", "sensor": "RGB", "c": "li" },
+    { "id": "F2", "label": "Damp / hollow patch under girder", "size": "≈ 0.6 m²", "sensor": "Thermal", "c": "co" },
+    { "id": "F3", "label": "Spalling on pier P1", "size": "≈ 40 cm", "sensor": "LiDAR", "c": "am" }
+  ],
+  "team": [
+    { "role": "Hardware · Aircraft", "name": "Panth Shah", "id": "25BEC121 · ECE", "d": "Motors, power, frame, rigid sensor head, and test flights.", "c": "cy", "lead": true },
+    { "role": "Hardware · Sync Board", "name": "Manas Shukla", "id": "25BEC110 · ECE", "d": "Inventor of the patent-pending timing board hardware.", "c": "co" },
+    { "role": "Software · On Drone", "name": "Prem Shah", "id": "25BEC122 · ECE", "d": "Firmware for timing board, shutter capture, and flight recorder.", "c": "am" },
+    { "role": "Software · AI & ML", "name": "Tanishk Joshi", "id": "25BAM059 · AI & ML", "d": "3D model reconstruction, crack & heat detection, final report.", "c": "li" }
+  ],
+  "mentors": {
+    "faculty": "Dr. Bhupendra D. Fataniya · Institute of Technology, Nirma University",
+    "advisors": "Dr. Jaykumar Shukla & Mr. Ravikiran Vaidya (Geo Dynamics)"
+  }
+}
