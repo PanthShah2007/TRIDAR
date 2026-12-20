@@ -13,8 +13,9 @@ export const DOORS: DoorMeta[] = [
   { num: 3, short: 'Parts & Wire', title: 'Hardware, Variants & Wiring' },
   { num: 4, short: 'Fusion Lab', title: '1-Clock Sync, Fusion & Flight Tests' },
   { num: 5, short: 'Budget', title: '₹2.5L Budget, Curves & Market' },
-  { num: 6, short: 'Team', title: 'Team, Advisors & Contact' },
+  { num: 6, short: '3D Rig', title: '3D Drone Rig & Mechanism Lab' },
   { num: 7, short: 'CAD', title: 'IGVC CAD Drawings & Blueprints' },
+  { num: 8, short: 'Team', title: 'Team, Advisors & Contact' },
 ];
 
 interface DoorDockProps {

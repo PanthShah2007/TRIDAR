@@ -130,7 +130,7 @@ export const TeamPage: React.FC<TeamPageProps> = ({
     <div className="page-enter space-y-10 pb-8">
       <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/92 dark:bg-[#0b0f17]/92 p-7 sm:p-10">
         <p className="font-mono-data text-xs text-[#ea580c] dark:text-[#ff5c1b]">
-          Door 06 · TRIDAR team &amp; contact
+          Door 08 · TRIDAR team &amp; contact
         </p>
         <h1 className="mt-2 text-3xl sm:text-5xl font-bold tracking-tight text-slate-900 dark:text-white leading-[1.06] max-w-3xl">
           Built together as one team. Book a demo or pilot audit.
@@ -331,11 +331,11 @@ export const TeamPage: React.FC<TeamPageProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
         <button
           type="button"
-          onClick={() => onSelectDoor(5)}
+          onClick={() => onSelectDoor(7)}
           className="inline-flex items-center gap-2 rounded-lg border border-slate-300 dark:border-slate-700 px-5 py-2.5 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
         >
           <ArrowLeft className="h-4 w-4" />
-          Door 05
+          Back to Door 07
         </button>
         <button
           type="button"

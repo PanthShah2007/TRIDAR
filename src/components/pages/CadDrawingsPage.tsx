@@ -915,18 +915,18 @@ export const CadDrawingsPage: React.FC<CadDrawingsPageProps> = ({ onSelectDoor }
       <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
         <button
           type="button"
-          onClick={() => onSelectDoor(5)}
+          onClick={() => onSelectDoor(6)}
           className="inline-flex items-center gap-2 rounded-lg border border-slate-300 dark:border-slate-700 px-5 py-2.5 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
         >
           <ArrowLeft className="h-4 w-4" />
-          Back to Door 05
+          Back to Door 06
         </button>
         <button
           type="button"
-          onClick={() => onSelectDoor(6)}
+          onClick={() => onSelectDoor(8)}
           className="inline-flex items-center gap-2 rounded-lg bg-[#ff5c1b] hover:bg-[#e54e10] px-6 py-3 text-sm font-semibold text-white transition-colors cursor-pointer"
         >
-          Next door: Team &amp; contact
+          Next door: Team &amp; contact (Door 08)
           <ArrowRight className="h-4 w-4" />
         </button>
       </div>

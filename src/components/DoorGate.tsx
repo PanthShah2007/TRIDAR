@@ -129,7 +129,7 @@ export const DoorGate: React.FC<DoorGateProps> = ({ open, apiOnline, onEnter }) 
       >
         <div className="pointer-events-auto flex w-full max-w-md flex-col items-center">
           <p className="font-mono-data text-xs tracking-[0.24em] text-[#ff5c1b] uppercase">
-            Hangar access · Seven interactive doors
+            Hangar access · Eight interactive doors
           </p>
 
           <h1 className="mt-4 font-display text-6xl sm:text-7xl font-bold tracking-tight text-white">
@@ -177,7 +177,7 @@ export const DoorGate: React.FC<DoorGateProps> = ({ open, apiOnline, onEnter }) 
           </button>
 
           <p className="mt-3.5 font-mono-data text-[11px] text-slate-500">
-            Press Enter to open · Use keys 1–7 inside to switch doors
+            Press Enter to open · Use keys 1–8 inside to switch doors
           </p>
         </div>
       </div>

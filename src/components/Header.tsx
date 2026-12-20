@@ -11,6 +11,7 @@ const NAV_DOORS = [
   { num: 3, label: 'Parts & Wire' },
   { num: 4, label: 'Fusion Lab' },
   { num: 5, label: 'Budget' },
+  { num: 6, label: '3D Rig' },
   { num: 7, label: 'CAD' },
 ];
 
@@ -51,7 +52,7 @@ export const Header: React.FC<HeaderProps> = ({ currentDoor, onSelectDoor }) => 
 
         <button
           type="button"
-          onClick={() => onSelectDoor(6)}
+          onClick={() => onSelectDoor(8)}
           className="rounded-lg bg-[#ff5c1b] hover:bg-[#e54e10] px-4 py-2 text-sm font-semibold text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
         >
           Team &amp; Demo

@@ -13,8 +13,9 @@ import { SimVideoPage } from './components/pages/SimVideoPage';
 import { HardwarePage } from './components/pages/HardwarePage';
 import { SyncPage } from './components/pages/SyncPage';
 import { BudgetMarketPage } from './components/pages/BudgetMarketPage';
-import { TeamPage } from './components/pages/TeamPage';
+import { DroneMechanismPage } from './components/pages/DroneMechanismPage';
 import { CadDrawingsPage } from './components/pages/CadDrawingsPage';
+import { TeamPage } from './components/pages/TeamPage';
 
 export default function App() {
   const [data, setData] = useState<ProjectData>(DEFAULT_PROJECT_DATA);
@@ -27,12 +28,12 @@ export default function App() {
     }
   });
   const [currentDoor, setCurrentDoor] = useState<number>(() => {
-    const match = window.location.hash.match(/^#door-([1-7])$/);
+    const match = window.location.hash.match(/^#door-([1-8])$/);
     return match ? Number(match[1]) : 1;
   });
   const [gateOpen, setGateOpen] = useState<boolean>(() => {
     // Show the entrance door by default on first visit unless deep-linked to a specific door
-    return !window.location.hash.match(/^#door-([1-7])$/);
+    return !window.location.hash.match(/^#door-([1-8])$/);
   });
   const [transition, setTransition] = useState<{ active: boolean; num: number; title: string }>({
     active: false,
@@ -143,7 +144,7 @@ export default function App() {
 
   const selectDoor = useCallback(
     (num: number) => {
-      if (num < 1 || num > 7 || num === currentDoor || transition.active) return;
+      if (num < 1 || num > 8 || num === currentDoor || transition.active) return;
       const targetMeta = DOORS.find((d) => d.num === num) || DOORS[0];
       const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -167,7 +168,7 @@ export default function App() {
     [currentDoor, transition.active]
   );
 
-  // Keyboard shortcuts: 1-6 and ArrowLeft / ArrowRight when inside the hangar
+  // Keyboard shortcuts: 1-8 and ArrowLeft / ArrowRight when inside the hangar
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (gateOpen || adminOpen) return;
@@ -175,7 +176,7 @@ export default function App() {
       if (['INPUT', 'TEXTAREA', 'SELECT'].includes(tag) || e.metaKey || e.ctrlKey || e.altKey) return;
       if (e.key === 'ArrowRight') selectDoor(currentDoor + 1);
       else if (e.key === 'ArrowLeft') selectDoor(currentDoor - 1);
-      else if (/^[1-7]$/.test(e.key)) selectDoor(Number(e.key));
+      else if (/^[1-8]$/.test(e.key)) selectDoor(Number(e.key));
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -252,6 +253,12 @@ export default function App() {
             <BudgetMarketPage data={data} onSelectDoor={selectDoor} />
           )}
           {currentDoor === 6 && (
+            <DroneMechanismPage dark={dark} onSelectDoor={selectDoor} />
+          )}
+          {currentDoor === 7 && (
+            <CadDrawingsPage onSelectDoor={selectDoor} />
+          )}
+          {currentDoor === 8 && (
             <TeamPage
               meta={data.meta}
               team={data.team}
@@ -259,9 +266,6 @@ export default function App() {
               onSelectDoor={selectDoor}
               onOpenAdmin={() => setAdminOpen(true)}
             />
-          )}
-          {currentDoor === 7 && (
-            <CadDrawingsPage onSelectDoor={selectDoor} />
           )}
         </main>
 
@@ -274,10 +278,10 @@ export default function App() {
             <div className="flex flex-wrap items-center gap-5">
               <button
                 type="button"
-                onClick={() => selectDoor(6)}
+                onClick={() => selectDoor(8)}
                 className="hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
               >
-                Team &amp; links (Door 06)
+                Team &amp; links (Door 08)
               </button>
               <button
                 type="button"

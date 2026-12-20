@@ -27,7 +27,8 @@ const DOOR_PREVIEWS = [
   { num: 2, tag: 'Door 02', title: 'Fly, Quad-X lab & 3D scan', desc: 'Autonomous flight pass, interactive 4-motor physics trainer, 3D bridge cloud, and real field videos.' },
   { num: 3, tag: 'Door 03', title: 'Parts, variants & wiring', desc: 'Studio photos of all 6 Edition 2 parts, look-alike warnings, and the Pixhawk 6C Mini wiring diagram.' },
   { num: 4, tag: 'Door 04', title: '1-Clock Fusion Lab', desc: 'Interactive timing-drift simulator, 6-step Sensor Fusion Workbook, 10-step flight ladder, and DGCA rules.' },
-  { num: 5, tag: 'Door 05', title: '₹2.5L budget & flight curves', desc: 'Live payload vs. flight-time curve, ₹82,541 cost cuts, 22-row supplier table, and quote estimator.' },
+  { num: 5, tag: 'Door 05', title: '₹2.5L budget & flight curves', desc: 'Live payload vs. flight-time curve, ₹82,541 cost cuts, 22-row purchase table, and quote estimator.' },
+  { num: 6, tag: 'Door 06', title: '3D Rig & Mechanism Lab', desc: 'Interactive 3D Holybro X650 V2: ON/OFF, ARM, takeoff, Quad-X maneuvers, all-sides views & explode.' },
   { num: 7, tag: 'Door 07', title: 'CAD drawings & blueprints', desc: 'All 11 Robofest 2026 CAD sheets, 5 coloured 3D views, and full circuit diagram with zoom.' },
 ];
 
@@ -352,11 +353,11 @@ export const HomePage: React.FC<HomePageProps> = ({ data, dark, onSelectDoor }) 
             </h2>
           </div>
           <span className="text-xs text-slate-500 dark:text-slate-400 font-mono-data">
-            Or use arrow keys / 1–7
+            Or use arrow keys / 1–8
           </span>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {DOOR_PREVIEWS.map((card) => (
             <button
               key={card.num}

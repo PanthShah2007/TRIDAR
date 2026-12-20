@@ -153,16 +153,14 @@ export const BudgetMarketPage: React.FC<BudgetMarketPageProps> = ({ data, onSele
       : budget.purchaseSchedule.filter((r) => r.phase === phaseFilter);
 
   const exportCsv = () => {
-    const headers = ['#', 'Item', 'Phase', 'Order By', 'Qty', 'Unit (INR)', 'Total (INR)', 'Supplier', 'Lead Time', 'Notes'];
+    const headers = ['#', 'Item', 'Phase', 'Qty', 'Unit (INR)', 'Total (INR)', 'Lead Time', 'Notes'];
     const rows = budget.purchaseSchedule.map((r) => [
       r.id,
       `"${r.item.replace(/"/g, '""')}"`,
       r.phase,
-      r.orderBy,
       r.qty,
       r.unit,
       r.total,
-      `"${r.supplier.replace(/"/g, '""')}"`,
       `"${r.leadTime.replace(/"/g, '""')}"`,
       `"${r.notes.replace(/"/g, '""')}"`,
     ]);
@@ -189,7 +187,7 @@ export const BudgetMarketPage: React.FC<BudgetMarketPageProps> = ({ data, onSele
           ₹2,46,799 total build. ₹82,541 cut from Plan 1.
         </h1>
         <p className="mt-3 text-sm sm:text-base text-slate-600 dark:text-slate-300 max-w-2xl leading-relaxed">
-          All numbers include GST from verified December 2026 Indian supplier listings (Geekobot, Robu, MG Super Labs, Zbotic, Robocraze). Explore the allocation donut, T-Motor flight-time curve, cost cuts, and all 22 purchase line items.
+          All numbers include GST from verified December 2026 Indian market listings. Explore the allocation donut, T-Motor flight-time curve, cost cuts, and all 22 purchase line items.
         </p>
       </div>
 
@@ -486,7 +484,7 @@ export const BudgetMarketPage: React.FC<BudgetMarketPageProps> = ({ data, onSele
               Full BOM · 22 line items
             </p>
             <h2 className="mt-1 text-xl font-bold text-slate-900 dark:text-white">
-              Supplier purchase schedule (incl. GST)
+              Purchase schedule (incl. GST)
             </h2>
           </div>
 
@@ -525,8 +523,6 @@ export const BudgetMarketPage: React.FC<BudgetMarketPageProps> = ({ data, onSele
                 <th className="py-3 px-4">#</th>
                 <th className="py-3 px-4">Item</th>
                 <th className="py-3 px-4">Phase</th>
-                <th className="py-3 px-4">Order by</th>
-                <th className="py-3 px-4">Supplier</th>
                 <th className="py-3 px-4">Lead time</th>
                 <th className="py-3 px-4 text-right">Total</th>
               </tr>
@@ -540,8 +536,6 @@ export const BudgetMarketPage: React.FC<BudgetMarketPageProps> = ({ data, onSele
                     {row.notes && <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">{row.notes}</p>}
                   </td>
                   <td className="py-3 px-4 whitespace-nowrap font-mono-data text-slate-600 dark:text-slate-300">{row.phase}</td>
-                  <td className="py-3 px-4 whitespace-nowrap font-mono-data text-slate-500 dark:text-slate-400">{row.orderBy}</td>
-                  <td className="py-3 px-4 whitespace-nowrap text-slate-700 dark:text-slate-300">{row.supplier}</td>
                   <td className="py-3 px-4 whitespace-nowrap text-slate-500 dark:text-slate-400">{row.leadTime}</td>
                   <td className="py-3 px-4 text-right whitespace-nowrap font-mono-data font-semibold text-slate-900 dark:text-white">
                     {row.total === 0 ? 'Deferred (₹0)' : formatINR(row.total)}
@@ -712,7 +706,7 @@ export const BudgetMarketPage: React.FC<BudgetMarketPageProps> = ({ data, onSele
           onClick={() => onSelectDoor(6)}
           className="inline-flex items-center gap-2 rounded-lg bg-[#ff5c1b] hover:bg-[#e54e10] px-6 py-3 text-sm font-semibold text-white transition-colors cursor-pointer"
         >
-          Next door: Team, links &amp; contact
+          Next door: 3D Rig Lab (Door 06)
           <ArrowRight className="h-4 w-4" />
         </button>
       </div>
