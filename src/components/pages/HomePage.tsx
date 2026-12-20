@@ -29,7 +29,7 @@ const DOOR_PREVIEWS = [
   { num: 4, tag: 'Door 04', title: '1-Clock Fusion Lab', desc: 'Interactive timing-drift simulator, 6-step Sensor Fusion Workbook, 10-step flight ladder, and DGCA rules.' },
   { num: 5, tag: 'Door 05', title: '₹2.5L budget & flight curves', desc: 'Live payload vs. flight-time curve, ₹82,541 cost cuts, 22-row purchase table, and quote estimator.' },
   { num: 6, tag: 'Door 06', title: '3D Rig & Mechanism Lab', desc: 'Interactive 3D Holybro X650 V2: ON/OFF, ARM, takeoff, Quad-X maneuvers, all-sides views & explode.' },
-  { num: 7, tag: 'Door 07', title: 'CAD drawings & blueprints', desc: 'All 11 Robofest 2026 CAD sheets, 5 coloured 3D views, and full circuit diagram with zoom.' },
+  { num: 7, tag: 'Door 07', title: 'TRIDAR CAD blueprints', desc: 'Original 10-sheet vector CAD set for the X650 V2 drone: orthographic, payload, wiring & 300% zoom.' },
 ];
 
 type FusionMode = 'lidar' | 'rgb' | 'thermal';
