@@ -319,7 +319,7 @@ export const Sheet10WiringSyncSchematic: React.FC<{ p: CadPalette }> = ({ p }) =
 
     {/* Far Right: 3 Sensors wired to Pi 5 */}
     {[
-      { y: 215, name: 'Unitree 4D LiDAR L2', bus: 'Ethernet · 192.168.1.2', c: p.cyan },
+      { y: 215, name: 'Unitree 4D LiDAR L2', bus: 'Ethernet · Dedicated Link', c: p.cyan },
       { y: 318, name: 'Pi HQ Cam (IMX477)', bus: 'Native CSI-2 · 10 fps', c: p.green },
       { y: 421, name: 'InfiRay Tiny1-C', bus: 'USB 3 UVC Radiometric', c: p.accent },
     ].map((s) => (
@@ -334,7 +334,7 @@ export const Sheet10WiringSyncSchematic: React.FC<{ p: CadPalette }> = ({ p }) =
     {/* Bottom One-Clock Verification Strip */}
     <rect x={60} y={536} width={1078} height={60} rx={5} fill={p.bgInner} stroke={p.border} strokeWidth={1.2} />
     <text x={599} y={560} textAnchor="middle" fill={p.accent} fontSize={10.5} fontFamily={FONT_MONO} fontWeight={700}>
-      ONE CLOCK · ONE EPOCH · ONE TRUTH — sync_check.py GYRO CROSS-CORRELATION
+      ONE CLOCK · ONE EPOCH — GYRO CROSS-CORRELATION TIME ALIGNMENT
     </text>
     <text x={599} y={579} textAnchor="middle" fill={p.textMuted} fontSize={9.2} fontFamily={FONT_MONO}>
       Geofence: 100 m radius / 30 m ceiling · Failsafe: RTL on RC loss or 40% battery (20.4 V) · Match Quality 1.00 (within 1 ms)

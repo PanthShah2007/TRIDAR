@@ -92,14 +92,14 @@ async function sendInquiryEmail(entry: Record<string, string>): Promise<boolean>
 
   const html = `
     <div style="font-family:Arial,Helvetica,sans-serif;max-width:600px;color:#0f172a;line-height:1.5;">
-      <div style="background:#05070a;color:#ffffff;padding:18px 22px;border-radius:10px 10px 0 0;border-bottom:3px solid #ff5c1b;">
-        <div style="font-size:12px;letter-spacing:0.14em;color:#ff5c1b;font-weight:bold;">TRIDAR · NEW INQUIRY</div>
+      <div style="background:#0f172a;color:#ffffff;padding:18px 22px;border-radius:10px 10px 0 0;border-bottom:3px solid #0284c7;">
+        <div style="font-size:12px;letter-spacing:0.14em;color:#38bdf8;font-weight:bold;">TRIDAR · NEW INQUIRY</div>
         <h2 style="margin:6px 0 0;font-size:20px;">${escapeHtml(entry.topic)} request — ${escapeHtml(entry.id)}</h2>
       </div>
       <div style="border:1px solid #e2e8f0;border-top:0;padding:20px 22px;border-radius:0 0 10px 10px;background:#ffffff;">
         <table style="width:100%;border-collapse:collapse;font-size:14px;">
           <tr><td style="padding:6px 0;color:#64748b;width:120px;">Name</td><td style="padding:6px 0;font-weight:600;">${escapeHtml(entry.name)}</td></tr>
-          <tr><td style="padding:6px 0;color:#64748b;">Email</td><td style="padding:6px 0;"><a href="mailto:${escapeHtml(entry.email)}" style="color:#ea580c;">${escapeHtml(entry.email)}</a></td></tr>
+          <tr><td style="padding:6px 0;color:#64748b;">Email</td><td style="padding:6px 0;"><a href="mailto:${escapeHtml(entry.email)}" style="color:#0369a1;">${escapeHtml(entry.email)}</a></td></tr>
           <tr><td style="padding:6px 0;color:#64748b;">Organisation</td><td style="padding:6px 0;">${escapeHtml(entry.org || 'Not provided')}</td></tr>
           <tr><td style="padding:6px 0;color:#64748b;">Topic</td><td style="padding:6px 0;">${escapeHtml(entry.topic)}</td></tr>
           <tr><td style="padding:6px 0;color:#64748b;">Reference</td><td style="padding:6px 0;font-family:monospace;">${escapeHtml(entry.id)}</td></tr>
@@ -155,34 +155,7 @@ setInterval(() => {
   }
 }, 600_000).unref();
 
-// Published pricing band estimator
-const TYPE_WEIGHT: Record<string, number> = {
-  bridge: 1,
-  culvert: 0.55,
-  building: 0.85,
-  tower: 0.9,
-};
-
-function calculateQuote(type: string, size: number, count: number) {
-  const weight = TYPE_WEIGHT[type] ?? 1;
-  const t = Math.min(1, Math.max(0, (size - 10) / 290)) * weight;
-  const round500 = (n: number) => Math.round(n / 500) * 500;
-  const est = round500(35000 + 25000 * t);
-  const low = Math.max(35000, round500(est * 0.92));
-  const high = Math.min(60000, round500(est * 1.08));
-  const trad = Math.round((150000 + 250000 * t) / 1000) * 1000;
-  return {
-    perLow: low,
-    perHigh: high,
-    perEst: est,
-    perTrad: trad,
-    totalEst: est * count,
-    totalTrad: trad * count,
-    savingPct: Math.round((1 - est / trad) * 100),
-    turnaroundDays: 5,
-    count,
-  };
-}
+// Pricing estimator intentionally removed from public server surface.
 
 // Simulated 1 Hz telemetry sample matching TRIDAR hardware nominal figures
 function sampleTelemetry() {
@@ -221,7 +194,7 @@ function saveInquiry(entry: Record<string, string>): Promise<void> {
   return writeChain;
 }
 
-const VALID_TOPICS = ['Demo', 'Pilot audit', 'Partnership', 'Investor / grant', 'Other'];
+const VALID_TOPICS = ['Research collaboration', 'Technical inquiry', 'Pilot demonstration', 'Academic / institutional', 'Other'];
 const EMAIL_RE = /^[^\s@]{1,64}@[^\s@]{1,255}\.[^\s@]{2,}$/;
 
 /* ---------- API routes ---------- */
@@ -267,25 +240,7 @@ app.get('/api/telemetry', (req: Request, res: Response) => {
   });
 });
 
-app.post('/api/quote', (req: Request, res: Response) => {
-  res.setHeader('Cache-Control', 'no-store');
-  if (isRateLimited(`q:${getClientIp(req)}`, 120, 60_000)) {
-    return res.status(429).json({ error: 'Too many estimate requests. Please pause briefly.' });
-  }
-  const type = String(req.body?.type || '');
-  const size = Number(req.body?.size);
-  const count = Math.round(Number(req.body?.count));
-  if (!Object.prototype.hasOwnProperty.call(TYPE_WEIGHT, type)) {
-    return res.status(400).json({ error: 'Unknown structure type.' });
-  }
-  if (!Number.isFinite(size) || size < 10 || size > 300) {
-    return res.status(400).json({ error: 'Span or height must be between 10 and 300 m.' });
-  }
-  if (!Number.isInteger(count) || count < 1 || count > 50) {
-    return res.status(400).json({ error: 'Structure count must be between 1 and 50.' });
-  }
-  return res.json(calculateQuote(type, size, count));
-});
+// Public inquiry topics updated to exclude commercial budget quotes.
 
 app.post('/api/inquiry', async (req: Request, res: Response) => {
   res.setHeader('Cache-Control', 'no-store');

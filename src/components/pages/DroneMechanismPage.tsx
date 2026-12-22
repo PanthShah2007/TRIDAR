@@ -27,7 +27,8 @@ import {
 
 interface DroneMechanismPageProps {
   dark: boolean;
-  onSelectDoor: (num: number) => void;
+  onSelectDoor?: (num: number) => void;
+  embedded?: boolean;
 }
 
 interface SnapshotItem {
@@ -85,7 +86,7 @@ const PART_DETAILS: Record<
     role: 'Elevated away from 22 A battery cables and motors so compass heading is not distorted during structural bridge inspections.',
   },
   battery: {
-    name: 'Pro-Range P42A 22.2 V 12,600 mAh 6S3P Li-ion',
+    name: '22.2 V 12,600 mAh 6S3P Li-ion Pack',
     mass: '≈1.30 kg',
     spec: '110 A continuous (140 A burst) · 25.2 V full · RTL @ 40% (20.4 V)',
     role: '18 cylindrical 21700 cells positioned on the dual rails to balance center of gravity right under the four motors (~17 min to RTL).',
@@ -131,7 +132,7 @@ function triggerDownload(dataUrl: string, fileName: string) {
   link.remove();
 }
 
-export const DroneMechanismPage: React.FC<DroneMechanismPageProps> = ({ dark, onSelectDoor }) => {
+export const DroneMechanismPage: React.FC<DroneMechanismPageProps> = ({ dark, onSelectDoor, embedded = false }) => {
   const rigRef = useRef<Tridar3DRigHandle | null>(null);
   const autoSnapTimerRef = useRef<number | null>(null);
   const latestTelemetryRef = useRef<RigTelemetry>(INITIAL_TELEMETRY);
@@ -335,53 +336,53 @@ export const DroneMechanismPage: React.FC<DroneMechanismPageProps> = ({ dark, on
 
   return (
     <div className="page-enter space-y-6 pb-8">
-      {/* Compact Header */}
-      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/92 dark:bg-[#0b0f17]/92 p-6 sm:p-8 flex flex-wrap items-end justify-between gap-5">
-        <div className="max-w-3xl space-y-2">
-          <p className="font-mono-data text-xs text-[#ea580c] dark:text-[#ff5c1b]">
-            Door 06 · Interactive 3D Mechanism Lab · Holybro X650 V2
-          </p>
-          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-900 dark:text-white leading-[1.08]">
-            Unobstructed 3D rig &amp; button-by-button screenshots.
-          </h1>
-          <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-            Every control button sits cleanly below the 3D view so the entire drone stays visible at all times. Operate the rig and capture labeled PNG screenshots for any state or camera angle.
-          </p>
-        </div>
+      {!embedded && (
+        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0f172a] p-6 sm:p-8 flex flex-wrap items-end justify-between gap-5">
+          <div className="max-w-3xl space-y-2">
+            <p className="text-xs font-medium text-sky-700 dark:text-sky-400">
+              Interactive 3D Mechanism Simulator · Holybro X650 V2
+            </p>
+            <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-900 dark:text-white leading-[1.08]">
+              Unobstructed 3D rig &amp; state screenshots.
+            </h1>
+            <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              Every control sits cleanly below the 3D viewport so the full aircraft stays visible at all times. Operate the rig and save labeled PNG screenshots for any camera angle or mechanism state.
+            </p>
+          </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => takeScreenshot()}
-            className="inline-flex items-center gap-2 rounded-lg bg-[#ff5c1b] hover:bg-[#e54e10] px-4 py-2.5 text-xs font-semibold text-white transition-colors cursor-pointer whitespace-nowrap"
-          >
-            <Camera className="h-3.5 w-3.5" />
-            Screenshot (S)
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setPower('standby');
-              setManeuver('idle');
-              setExploded(0);
-              setSensorsOn(true);
-              setSlowMo(false);
-              setView('iso');
-              registerAction('Reset Rig (3D Iso)', 750);
-            }}
-            className="inline-flex items-center gap-2 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 px-4 py-2.5 text-xs font-semibold text-slate-800 dark:text-slate-200 transition-colors cursor-pointer whitespace-nowrap"
-          >
-            <RotateCcw className="h-3.5 w-3.5" />
-            Reset rig
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => takeScreenshot()}
+              className="inline-flex items-center gap-2 rounded-md bg-slate-900 dark:bg-sky-600 hover:bg-slate-800 dark:hover:bg-sky-500 px-4 py-2.5 text-xs font-semibold text-white transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <Camera className="h-3.5 w-3.5" />
+              Screenshot (S)
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setPower('standby');
+                setManeuver('idle');
+                setExploded(0);
+                setSensorsOn(true);
+                setSlowMo(false);
+                setView('iso');
+                registerAction('Reset Rig (3D Iso)', 750);
+              }}
+              className="inline-flex items-center gap-2 rounded-md border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 px-4 py-2.5 text-xs font-semibold text-slate-800 dark:text-slate-200 transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              Reset rig
+            </button>
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Slim Status Strip ABOVE Canvas — Zero Overlay on the Drone */}
       <div className="overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0b0f17] shadow-lg">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 px-4 sm:px-5 py-2.5 bg-slate-50/90 dark:bg-[#0d131f] text-xs">
           <div className="flex flex-wrap items-center gap-2.5 min-w-0">
-            <span className="inline-block h-2 w-2 rounded-full bg-[#ff5c1b] shrink-0" aria-hidden="true" />
             <span className="font-mono-data font-semibold text-slate-900 dark:text-white truncate">
               {telemetry.statusText}
             </span>
@@ -883,25 +884,26 @@ export const DroneMechanismPage: React.FC<DroneMechanismPageProps> = ({ dark, on
         </div>
       </section>
 
-      {/* Bottom Door Navigation */}
-      <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
-        <button
-          type="button"
-          onClick={() => onSelectDoor(5)}
-          className="inline-flex items-center gap-2 rounded-lg border border-slate-300 dark:border-slate-700 px-5 py-2.5 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Back to Door 05
-        </button>
-        <button
-          type="button"
-          onClick={() => onSelectDoor(7)}
-          className="inline-flex items-center gap-2 rounded-lg bg-[#ff5c1b] hover:bg-[#e54e10] px-6 py-3 text-sm font-semibold text-white transition-colors cursor-pointer"
-        >
-          Next door: CAD drawings (Door 07)
-          <ArrowRight className="h-4 w-4" />
-        </button>
-      </div>
+      {!embedded && onSelectDoor && (
+        <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
+          <button
+            type="button"
+            onClick={() => onSelectDoor(3)}
+            className="inline-flex items-center gap-2 rounded-md border border-slate-300 dark:border-slate-700 px-5 py-2.5 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            03 · Technology
+          </button>
+          <button
+            type="button"
+            onClick={() => onSelectDoor(5)}
+            className="inline-flex items-center gap-2 rounded-md bg-slate-900 dark:bg-sky-600 hover:bg-slate-800 dark:hover:bg-sky-500 px-6 py-3 text-sm font-semibold text-white transition-colors cursor-pointer"
+          >
+            05 · Software
+            <ArrowRight className="h-4 w-4" />
+          </button>
+        </div>
+      )}
     </div>
   );
 };

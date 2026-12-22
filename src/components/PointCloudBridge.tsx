@@ -290,19 +290,19 @@ export const PointCloudBridge: React.FC<PointCloudBridgeProps> = ({ dark, faults
 
   return (
     <div className="flex flex-col">
-      <div className="relative aspect-[16/9] min-h-[340px] w-full overflow-hidden bg-slate-100 dark:bg-[#0d1117]">
+      <div className="relative aspect-[16/9] sm:aspect-[21/9] min-h-[340px] max-h-[500px] w-full overflow-hidden bg-slate-100 dark:bg-[#060a14]">
         <canvas
           ref={canvasRef}
           aria-label="Interactive 3D point cloud of a cable-stayed bridge. Drag to rotate."
           className="h-full w-full cursor-grab active:cursor-grabbing touch-pan-y"
         />
-        <div className="pointer-events-none absolute left-4 top-4 text-xs font-mono-data text-slate-600 dark:text-slate-300 bg-white/85 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800 px-2.5 py-1 rounded">
-          Drag to orbit · Sweep plane represents LiDAR scan pass
+        <div className="pointer-events-none absolute left-4 top-4 text-[11px] font-mono-data text-slate-700 dark:text-slate-300 bg-white/85 dark:bg-[#080d18]/85 border border-slate-200 dark:border-white/[0.1] backdrop-blur-md px-3 py-1.5 rounded-lg">
+          Drag to orbit · Sweep plane shows LiDAR scan pass
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-200 dark:border-slate-800 px-5 py-3.5 bg-white dark:bg-[#10151c]">
-        <div className="flex items-center gap-1 p-1 rounded-md bg-slate-100 dark:bg-slate-800/80" role="group" aria-label="Point cloud sensor layer">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-200 dark:border-white/[0.08] px-5 py-3.5 bg-slate-50 dark:bg-[#0b1120]">
+        <div className="flex items-center gap-1 p-1 rounded-lg bg-slate-200/75 dark:bg-white/[0.06]" role="group" aria-label="Point cloud sensor layer">
           {([
             ['lidar', 'LiDAR depth'],
             ['rgb', 'RGB texture'],
@@ -312,9 +312,9 @@ export const PointCloudBridge: React.FC<PointCloudBridgeProps> = ({ dark, faults
               key={key}
               type="button"
               onClick={() => setMode(key)}
-              className={`px-3 py-1.5 text-xs font-medium rounded transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`px-3.5 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 mode === key
-                  ? 'bg-white dark:bg-slate-950 text-slate-900 dark:text-white shadow-sm'
+                  ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
@@ -322,8 +322,8 @@ export const PointCloudBridge: React.FC<PointCloudBridgeProps> = ({ dark, faults
             </button>
           ))}
         </div>
-        <span className="text-xs text-slate-500 dark:text-slate-400 font-mono-data">
-          {BRIDGE_POINTS.length.toLocaleString('en-IN')} rendered returns · Simulated bridge geometry
+        <span className="text-xs text-slate-600 dark:text-slate-400 font-mono-data">
+          {BRIDGE_POINTS.length.toLocaleString('en-IN')} rendered returns · Interactive 3D bridge scan
         </span>
       </div>
     </div>

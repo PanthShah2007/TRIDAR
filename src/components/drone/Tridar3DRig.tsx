@@ -715,7 +715,7 @@ export const Tridar3DRig = forwardRef<Tridar3DRigHandle, Tridar3DRigProps>(({
     });
     registerPart(skidsGroup, 'frame');
 
-    // 2. Dual 10 mm × 320 mm Payload Rails + Pro-Range P42A 6S3P Battery
+    // 2. Dual 10 mm × 320 mm Payload Rails + 6S3P Li-ion Battery
     [-0.048, 0.048].forEach((rx) => {
       const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.48, 12), carbonMat);
       rail.rotation.x = Math.PI / 2;

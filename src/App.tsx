@@ -1,20 +1,18 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Moon, Sun } from 'lucide-react';
 import type { ProjectData, TelemetrySample } from './types';
 import { DEFAULT_PROJECT_DATA } from './data/defaultData';
 import { AmbientBackground } from './components/AmbientBackground';
-import { DoorGate } from './components/DoorGate';
-import { DoorTransition } from './components/DoorTransition';
 import { CookieConsent } from './components/CookieConsent';
-import { DoorDock, DOORS } from './components/DoorDock';
+import { HangarLoader } from './components/HangarLoader';
 import { Header } from './components/Header';
-import { AdminInquiriesModal } from './components/AdminInquiriesModal';
 import { HomePage } from './components/pages/HomePage';
-import { SimVideoPage } from './components/pages/SimVideoPage';
-import { HardwarePage } from './components/pages/HardwarePage';
-import { SyncPage } from './components/pages/SyncPage';
-import { BudgetMarketPage } from './components/pages/BudgetMarketPage';
-import { DroneMechanismPage } from './components/pages/DroneMechanismPage';
-import { CadDrawingsPage } from './components/pages/CadDrawingsPage';
+import { MissionPage } from './components/pages/MissionPage';
+import { TechnologyPage } from './components/pages/TechnologyPage';
+import { EngineeringPage } from './components/pages/EngineeringPage';
+import { SoftwarePage } from './components/pages/SoftwarePage';
+import { DevelopmentPage } from './components/pages/DevelopmentPage';
+import { ResourcesPage } from './components/pages/ResourcesPage';
 import { TeamPage } from './components/pages/TeamPage';
 
 export default function App() {
@@ -22,23 +20,14 @@ export default function App() {
   const [dark, setDark] = useState<boolean>(() => {
     try {
       const saved = localStorage.getItem('tridar-theme');
-      return saved ? saved === 'dark' : true; // Default to sleek obsidian Gen-Z dark mode
+      return saved ? saved === 'dark' : true;
     } catch {
       return true;
     }
   });
-  const [currentDoor, setCurrentDoor] = useState<number>(() => {
-    const match = window.location.hash.match(/^#door-([1-8])$/);
+  const [currentSection, setCurrentSection] = useState<number>(() => {
+    const match = window.location.hash.match(/^#(?:door|section)-([1-8])$/);
     return match ? Number(match[1]) : 1;
-  });
-  const [gateOpen, setGateOpen] = useState<boolean>(() => {
-    // Show the entrance door by default on first visit unless deep-linked to a specific door
-    return !window.location.hash.match(/^#door-([1-8])$/);
-  });
-  const [transition, setTransition] = useState<{ active: boolean; num: number; title: string }>({
-    active: false,
-    num: 1,
-    title: DOORS[0].title,
   });
   const [cookieChoice, setCookieChoice] = useState<'accepted' | 'declined' | null>(() => {
     try {
@@ -48,12 +37,11 @@ export default function App() {
       return null;
     }
   });
-  const [apiOnline, setApiOnline] = useState<boolean | null>(null);
   const [telemetry, setTelemetry] = useState<TelemetrySample | null>(null);
   const [streamStatus, setStreamStatus] = useState<'live' | 'local'>('local');
-  const [adminOpen, setAdminOpen] = useState(false);
+  const [hangarEntered, setHangarEntered] = useState<boolean>(false);
+  const [doorFlashKey, setDoorFlashKey] = useState<number>(0);
 
-  // Sync Tailwind v4 dark class
   useEffect(() => {
     document.documentElement.classList.toggle('dark', dark);
     if (cookieChoice === 'accepted') {
@@ -65,32 +53,29 @@ export default function App() {
     }
   }, [dark, cookieChoice]);
 
-  // Real backend health check + project data hydration
   useEffect(() => {
     let cancelled = false;
     fetch('/api/health')
       .then((r) => (r.ok ? r.json() : null))
       .then((h) => {
-        if (!cancelled) setApiOnline(Boolean(h?.ok));
         if (h?.ok) {
           return fetch('/api/project').then((pr) => (pr.ok ? pr.json() : null));
         }
         return null;
       })
       .then((proj: ProjectData | null) => {
-        if (!cancelled && proj?.meta?.name && Array.isArray(proj.components)) {
+        if (!cancelled && proj?.meta?.name && Array.isArray(proj.components) && proj.missionContext) {
           setData(proj);
         }
       })
       .catch(() => {
-        if (!cancelled) setApiOnline(false);
+        // Keep bundled sanitized Edition 2 project data when static/offline
       });
     return () => {
       cancelled = true;
     };
   }, []);
 
-  // Connect live SSE telemetry stream with seamless local simulation fallback
   useEffect(() => {
     let localTimer: number | undefined;
     let source: EventSource | null = null;
@@ -142,45 +127,25 @@ export default function App() {
     };
   }, []);
 
-  const selectDoor = useCallback(
-    (num: number) => {
-      if (num < 1 || num > 8 || num === currentDoor || transition.active) return;
-      const targetMeta = DOORS.find((d) => d.num === num) || DOORS[0];
-      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const selectSection = useCallback((num: number) => {
+    if (num < 1 || num > 8) return;
+    setCurrentSection(num);
+    setDoorFlashKey((k) => k + 1);
+    window.history.replaceState(null, '', `#section-${num}`);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
 
-      if (reduceMotion) {
-        setCurrentDoor(num);
-        window.history.replaceState(null, '', `#door-${num}`);
-        window.scrollTo({ top: 0, behavior: 'auto' });
-        return;
-      }
-
-      setTransition({ active: true, num, title: targetMeta.title });
-      window.setTimeout(() => {
-        setCurrentDoor(num);
-        window.history.replaceState(null, '', `#door-${num}`);
-        window.scrollTo({ top: 0, behavior: 'auto' });
-      }, 390);
-      window.setTimeout(() => {
-        setTransition((t) => ({ ...t, active: false }));
-      }, 740);
-    },
-    [currentDoor, transition.active]
-  );
-
-  // Keyboard shortcuts: 1-8 and ArrowLeft / ArrowRight when inside the hangar
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (gateOpen || adminOpen) return;
       const tag = (document.activeElement?.tagName || '').toUpperCase();
       if (['INPUT', 'TEXTAREA', 'SELECT'].includes(tag) || e.metaKey || e.ctrlKey || e.altKey) return;
-      if (e.key === 'ArrowRight') selectDoor(currentDoor + 1);
-      else if (e.key === 'ArrowLeft') selectDoor(currentDoor - 1);
-      else if (/^[1-8]$/.test(e.key)) selectDoor(Number(e.key));
+      if (e.key === 'ArrowRight' && currentSection < 8) selectSection(currentSection + 1);
+      else if (e.key === 'ArrowLeft' && currentSection > 1) selectSection(currentSection - 1);
+      else if (/^[1-8]$/.test(e.key)) selectSection(Number(e.key));
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [gateOpen, adminOpen, currentDoor, selectDoor]);
+  }, [currentSection, selectSection]);
 
   const handleCookieAccept = () => {
     setCookieChoice('accepted');
@@ -204,119 +169,226 @@ export default function App() {
 
   return (
     <div className="relative min-h-screen flex flex-col">
+      {!hangarEntered && (
+        <HangarLoader onEntered={() => setHangarEntered(true)} />
+      )}
+
+      {/* Fast split-door opening reveal when switching sections */}
+      {hangarEntered && doorFlashKey > 0 && (
+        <div
+          key={doorFlashKey}
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-0 z-40 overflow-hidden"
+        >
+          <div className="absolute inset-y-0 left-0 w-1/2 border-r border-sky-400/35 bg-[#05080f]/92 page-door-left" />
+          <div className="absolute inset-y-0 right-0 w-1/2 border-l border-sky-400/35 bg-[#05080f]/92 page-door-right" />
+        </div>
+      )}
+
       <AmbientBackground dark={dark} />
 
-      <DoorGate
-        open={gateOpen}
-        apiOnline={apiOnline}
-        onEnter={() => setGateOpen(false)}
-      />
-
-      <DoorTransition
-        active={transition.active}
-        doorNumber={transition.num}
-        doorTitle={transition.title}
-      />
-
       <div className="relative z-10 flex min-h-screen flex-col">
-        <Header currentDoor={currentDoor} onSelectDoor={selectDoor} />
+        <Header
+          currentDoor={currentSection}
+          dark={dark}
+          onToggleTheme={() => setDark((d) => !d)}
+          onSelectDoor={selectSection}
+        />
 
-        <main className="mx-auto w-full max-w-7xl flex-1 px-4 sm:px-6 lg:px-8 pt-8 pb-28">
-          {currentDoor === 1 && (
-            <HomePage data={data} dark={dark} onSelectDoor={selectDoor} />
+        <main className="mx-auto w-full max-w-7xl flex-1 px-5 sm:px-6 lg:px-8 pt-8 sm:pt-10 pb-16">
+          {currentSection === 1 && (
+            <HomePage data={data} dark={dark} onSelectSection={selectSection} />
           )}
-          {currentDoor === 2 && (
-            <SimVideoPage
+          {currentSection === 2 && (
+            <MissionPage data={data} onSelectSection={selectSection} />
+          )}
+          {currentSection === 3 && (
+            <TechnologyPage
+              data={data}
               dark={dark}
-              videos={data.demoVideos}
-              faults={data.faults}
               telemetry={telemetry}
               streamStatus={streamStatus}
-              onSelectDoor={selectDoor}
+              onSelectSection={selectSection}
             />
           )}
-          {currentDoor === 3 && (
-            <HardwarePage
+          {currentSection === 4 && (
+            <EngineeringPage
               components={data.components}
-              variantRules={data.variantRules}
-              onSelectDoor={selectDoor}
+              dark={dark}
+              onSelectSection={selectSection}
             />
           )}
-          {currentDoor === 4 && (
-            <SyncPage
+          {currentSection === 5 && (
+            <SoftwarePage
               fusionSteps={data.fusionSteps}
-              testLadder={data.testLadder}
-              onSelectDoor={selectDoor}
+              onSelectSection={selectSection}
             />
           )}
-          {currentDoor === 5 && (
-            <BudgetMarketPage data={data} onSelectDoor={selectDoor} />
+          {currentSection === 6 && (
+            <DevelopmentPage
+              roadmap={data.roadmap}
+              testLadder={data.testLadder}
+              videos={data.demoVideos}
+              onSelectSection={selectSection}
+            />
           )}
-          {currentDoor === 6 && (
-            <DroneMechanismPage dark={dark} onSelectDoor={selectDoor} />
+          {currentSection === 7 && (
+            <ResourcesPage
+              faq={data.faq}
+              onSelectSection={selectSection}
+            />
           )}
-          {currentDoor === 7 && (
-            <CadDrawingsPage onSelectDoor={selectDoor} />
-          )}
-          {currentDoor === 8 && (
+          {currentSection === 8 && (
             <TeamPage
               meta={data.meta}
               team={data.team}
               mentors={data.mentors}
-              onSelectDoor={selectDoor}
-              onOpenAdmin={() => setAdminOpen(true)}
+              onSelectSection={selectSection}
             />
           )}
         </main>
 
-        <footer className="border-t border-slate-200/80 dark:border-slate-800/80 bg-white/75 dark:bg-[#05070a]/75 backdrop-blur-md pb-24 pt-8">
-          <div className="mx-auto max-w-7xl px-6 lg:px-8 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
-            <div>
-              <span className="font-display font-bold text-slate-900 dark:text-white mr-2">TRIDAR</span>
-              <span>{data.meta.org} · {data.meta.location}</span>
+        {/* Authoritative multi-column site footer */}
+        <footer className="border-t border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#04070d]">
+          <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8 py-14 space-y-12">
+            <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-12">
+              {/* Brand column */}
+              <div className="lg:col-span-5 space-y-4">
+                <button
+                  type="button"
+                  onClick={() => selectSection(1)}
+                  className="font-display text-2xl font-extrabold tracking-[0.06em] text-slate-900 dark:text-white cursor-pointer"
+                >
+                  TRIDAR
+                </button>
+                <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed max-w-sm">
+                  Multi-sensor structural inspection drone platform fusing 3D LiDAR, 12.3 MP RGB imaging, and radiometric thermal data on one GPS-locked clock.
+                </p>
+                <div className="flex flex-wrap items-center gap-3 text-xs font-mono-data text-slate-500 dark:text-slate-400">
+                  <span className="inline-flex items-center gap-1.5 text-sky-700 dark:text-sky-400 font-semibold">
+                    <span className="h-1.5 w-1.5 rounded-full bg-sky-500 dark:bg-sky-400" />
+                    {data.meta.status}
+                  </span>
+                  <span aria-hidden="true">·</span>
+                  <span>{data.meta.edition}</span>
+                  <span aria-hidden="true">·</span>
+                  <span>{data.meta.category}</span>
+                </div>
+              </div>
+
+              {/* Platform navigation */}
+              <div className="lg:col-span-2 space-y-3">
+                <h3 className="font-mono-data text-[11px] font-bold uppercase tracking-wider text-slate-900 dark:text-white">
+                  Platform
+                </h3>
+                <ul className="space-y-2.5 text-sm text-slate-600 dark:text-slate-400">
+                  {[
+                    [1, '01 · Home'],
+                    [2, '02 · Mission'],
+                    [3, '03 · Technology'],
+                    [4, '04 · Engineering'],
+                  ].map(([num, label]) => (
+                    <li key={num}>
+                      <button
+                        type="button"
+                        onClick={() => selectSection(Number(num))}
+                        className="hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
+                      >
+                        {label}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              {/* Documentation navigation */}
+              <div className="lg:col-span-2 space-y-3">
+                <h3 className="font-mono-data text-[11px] font-bold uppercase tracking-wider text-slate-900 dark:text-white">
+                  Documentation
+                </h3>
+                <ul className="space-y-2.5 text-sm text-slate-600 dark:text-slate-400">
+                  {[
+                    [5, '05 · Software'],
+                    [6, '06 · Development'],
+                    [7, '07 · Resources'],
+                    [8, '08 · Team'],
+                  ].map(([num, label]) => (
+                    <li key={num}>
+                      <button
+                        type="button"
+                        onClick={() => selectSection(Number(num))}
+                        className="hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
+                      >
+                        {label}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              {/* Institution & Preferences */}
+              <div className="lg:col-span-3 space-y-3">
+                <h3 className="font-mono-data text-[11px] font-bold uppercase tracking-wider text-slate-900 dark:text-white">
+                  Institution &amp; Settings
+                </h3>
+                <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                  {data.meta.org}
+                  <br />
+                  {data.meta.location}
+                </p>
+                <div className="flex flex-wrap items-center gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => setDark((d) => !d)}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 dark:border-white/[0.14] px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/[0.06] transition-colors cursor-pointer"
+                  >
+                    {dark ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
+                    <span>{dark ? 'Light Mode' : 'Dark Mode'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setCookieChoice(null)}
+                    className="rounded-lg border border-slate-300 dark:border-white/[0.14] px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/[0.06] transition-colors cursor-pointer"
+                  >
+                    Cookies
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setHangarEntered(false)}
+                    className="rounded-lg border border-slate-300 dark:border-white/[0.14] px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/[0.06] transition-colors cursor-pointer"
+                  >
+                    Hangar Door
+                  </button>
+                </div>
+              </div>
             </div>
-            <div className="flex flex-wrap items-center gap-5">
-              <button
-                type="button"
-                onClick={() => selectDoor(8)}
-                className="hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
-              >
-                Team &amp; links (Door 08)
-              </button>
-              <button
-                type="button"
-                onClick={() => setCookieChoice(null)}
-                className="hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
-              >
-                Cookie settings ({cookieChoice === 'accepted' ? 'Accepted' : cookieChoice === 'declined' ? 'Declined' : 'Choose'})
-              </button>
-              <button
-                type="button"
-                onClick={() => setAdminOpen(true)}
-                className="hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
-              >
-                Admin
-              </button>
+
+            {/* Bottom Legal & Copyright Strip */}
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-t border-slate-200 dark:border-white/[0.08] pt-6 text-xs text-slate-500 dark:text-slate-400">
+              <p>© 2026 TRIDAR. All rights reserved.</p>
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+                <span>Research &amp; Engineering Documentation</span>
+                <span aria-hidden="true" className="hidden sm:inline opacity-40">·</span>
+                <span>DGCA Drone Rules 2021 (Small Category)</span>
+                <span aria-hidden="true" className="hidden sm:inline opacity-40">·</span>
+                <button
+                  type="button"
+                  onClick={() => selectSection(8)}
+                  className="hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
+                >
+                  Contact Team
+                </button>
+              </div>
             </div>
           </div>
         </footer>
       </div>
 
-      <DoorDock
-        currentDoor={currentDoor}
-        dark={dark}
-        onSelectDoor={selectDoor}
-        onToggleTheme={() => setDark((d) => !d)}
-        onLockDoor={() => setGateOpen(true)}
-      />
-
       <CookieConsent
-        visible={!gateOpen && cookieChoice === null}
+        visible={cookieChoice === null}
         onAccept={handleCookieAccept}
         onDecline={handleCookieDecline}
       />
-
-      <AdminInquiriesModal open={adminOpen} onClose={() => setAdminOpen(false)} />
     </div>
   );
 }

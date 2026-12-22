@@ -11,7 +11,7 @@ export const Sheet01GeneralArrangement: React.FC<{ p: CadPalette }> = ({ p }) =>
     [6, 'Pixhawk 6C Mini (ArduCopter 4.7)', '1 ea'],
     [7, 'Raspberry Pi 5 + M.2 256 GB NVMe', '1 ea'],
     [8, 'Micro M10 GPS + IST8310 Mast', '1 ea'],
-    [9, 'Pro-Range P42A 6S3P 12.6 Ah', '1 ea'],
+    [9, '6S3P 12.6 Ah Li-ion Battery', '1 ea'],
     [10, 'Dual 10×320 mm Payload Rails', '2 ea'],
     [11, '0.70 kg Tri-Sensor Head (L2/HQ/IR)', '1 set'],
     [12, 'Landing Gear Skids & Rubber Caps', '2 ea'],
@@ -223,7 +223,7 @@ export const Sheet01GeneralArrangement: React.FC<{ p: CadPalette }> = ({ p }) =>
         <text x={16} y={480} fill={p.text} fontSize={9.2} fontFamily={FONT_MONO}>• Takeoff weight: 4.30 kg (0.70 kg head)</text>
         <text x={16} y={497} fill={p.text} fontSize={9.2} fontFamily={FONT_MONO}>• Hover draw: ~22.4 A (~17 min to 40% RTL)</text>
         <text x={16} y={514} fill={p.text} fontSize={9.2} fontFamily={FONT_MONO}>• GSD: 0.58 mm/px @ 6 m · ±2 cm LiDAR</text>
-        <text x={16} y={531} fill={p.text} fontSize={9.2} fontFamily={FONT_MONO}>• Build budget: ₹2,46,799 (incl. GST)</text>
+        <text x={16} y={531} fill={p.text} fontSize={9.2} fontFamily={FONT_MONO}>• Time sync: ≤ 1 ms single-clock GPS epoch</text>
       </g>
     </g>
   );
