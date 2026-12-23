@@ -1,7 +1,21 @@
 import React, { useState } from 'react';
-import { ArrowLeft, ArrowRight, ChevronDown, FileText } from 'lucide-react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  ChevronDown,
+  Download,
+  FileSpreadsheet,
+  FileText,
+  Printer,
+} from 'lucide-react';
 import type { FaqItem } from '../../types';
 import { TRIDAR_CAD_SHEETS } from '../cad/tridarCadTypes';
+import {
+  downloadDefectRegisterCsv,
+  downloadSampleInspectionReportHtml,
+  downloadTechnicalDatasheetHtml,
+  SAMPLE_DEFECT_ROWS,
+} from '../../utils/reportExports';
 
 interface ResourcesPageProps {
   faq: FaqItem[];
@@ -59,16 +73,100 @@ export const ResourcesPage: React.FC<ResourcesPageProps> = ({ faq, onSelectSecti
   return (
     <div className="page-enter space-y-12 pb-8">
       {/* Header */}
-      <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0f172a] p-7 sm:p-10 space-y-4">
-        <p className="text-xs font-medium text-sky-700 dark:text-sky-400">
+      <section className="relative overflow-hidden rounded-2xl border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#080d18] p-7 sm:p-11 space-y-4">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-24 -right-24 h-64 w-64 rounded-full bg-sky-500/10 blur-3xl"
+        />
+        <p className="relative font-mono-data text-xs font-semibold uppercase tracking-wider text-sky-700 dark:text-sky-400">
           07 · Resources — Reports, diagrams &amp; documentation
         </p>
-        <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-slate-900 dark:text-white leading-[1.06] max-w-3xl">
-          Technical documentation, CAD index &amp; reference guides.
+        <h1 className="relative text-3xl sm:text-5xl font-bold tracking-tight text-slate-900 dark:text-white leading-[1.05] max-w-3xl">
+          Downloadable datasheets, sample reports &amp; CAD index.
         </h1>
-        <p className="text-base text-slate-600 dark:text-slate-300 leading-relaxed max-w-3xl">
-          Central directory of public TRIDAR engineering documentation, drawing sheet references, pre-flight safety checklists, and technical FAQs. Commercial procurement records and private source code are excluded.
+        <p className="relative text-base text-slate-600 dark:text-slate-300 leading-relaxed max-w-3xl">
+          Central directory of public TRIDAR engineering documentation, printable datasheets, sample defect registers, pre-flight checklists, and technical FAQs.
         </p>
+      </section>
+
+      {/* Instant Downloads (Printable A4 Reports & Sample CSV) */}
+      <section className="space-y-5">
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+            Downloadable engineering briefs
+          </h2>
+          <span className="font-mono-data text-xs text-slate-500 dark:text-slate-400">
+            Ready to print as PDF or open in Excel
+          </span>
+        </div>
+
+        <div className="grid gap-5 md:grid-cols-3">
+          <div className="flex flex-col justify-between gap-5 rounded-2xl border border-slate-200 dark:border-white/[0.09] bg-white dark:bg-[#080d18] p-6">
+            <div className="space-y-2.5">
+              <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-sky-500/30 bg-sky-500/10 text-sky-700 dark:text-sky-300">
+                <Printer className="h-5 w-5" />
+              </div>
+              <h3 className="text-lg font-bold text-slate-900 dark:text-white">
+                Technical Datasheet
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                Printable A4 summary of TRIDAR Edition 2 mass, propulsion, tri-sensor specs, software stack, and DGCA compliance.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={downloadTechnicalDatasheetHtml}
+              className="inline-flex items-center justify-center gap-2 rounded-lg bg-slate-900 dark:bg-white hover:bg-slate-800 dark:hover:bg-slate-200 px-4 py-2.5 text-xs font-semibold text-white dark:text-slate-950 transition-colors cursor-pointer"
+            >
+              <Download className="h-3.5 w-3.5" />
+              Download Datasheet (PDF-ready)
+            </button>
+          </div>
+
+          <div className="flex flex-col justify-between gap-5 rounded-2xl border border-slate-200 dark:border-white/[0.09] bg-white dark:bg-[#080d18] p-6">
+            <div className="space-y-2.5">
+              <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300">
+                <FileText className="h-5 w-5" />
+              </div>
+              <h3 className="text-lg font-bold text-slate-900 dark:text-white">
+                Sample Inspection Report
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                Printable baseline-vs-current structural inspection report demonstrating how TRIDAR presents flagged changes.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={downloadSampleInspectionReportHtml}
+              className="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 dark:border-white/[0.15] bg-slate-50 dark:bg-white/[0.05] hover:bg-slate-100 dark:hover:bg-white/[0.1] px-4 py-2.5 text-xs font-semibold text-slate-900 dark:text-white transition-colors cursor-pointer"
+            >
+              <Download className="h-3.5 w-3.5 text-sky-600 dark:text-sky-400" />
+              Download Sample Report
+            </button>
+          </div>
+
+          <div className="flex flex-col justify-between gap-5 rounded-2xl border border-slate-200 dark:border-white/[0.09] bg-white dark:bg-[#080d18] p-6">
+            <div className="space-y-2.5">
+              <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300">
+                <FileSpreadsheet className="h-5 w-5" />
+              </div>
+              <h3 className="text-lg font-bold text-slate-900 dark:text-white">
+                Defect Register (CSV)
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                Structured spreadsheet export containing sample multi-sensor crack, seepage, and spalling records across 3 asset types.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => downloadDefectRegisterCsv('TRIDAR-Sample-Defect-Register.csv', SAMPLE_DEFECT_ROWS)}
+              className="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 dark:border-white/[0.15] bg-slate-50 dark:bg-white/[0.05] hover:bg-slate-100 dark:hover:bg-white/[0.1] px-4 py-2.5 text-xs font-semibold text-slate-900 dark:text-white transition-colors cursor-pointer"
+            >
+              <Download className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
+              Download Sample CSV
+            </button>
+          </div>
+        </div>
       </section>
 
       {/* Reports & Technical Summaries */}
@@ -82,7 +180,7 @@ export const ResourcesPage: React.FC<ResourcesPageProps> = ({ faq, onSelectSecti
               key={doc.code}
               type="button"
               onClick={() => onSelectSection(doc.target)}
-              className="group text-left rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0f172a] p-6 hover:border-sky-600 dark:hover:border-sky-400 transition-colors cursor-pointer flex flex-col justify-between gap-4"
+              className="group text-left rounded-2xl border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#080d18] p-6 hover:border-sky-600 dark:hover:border-sky-400 transition-colors cursor-pointer flex flex-col justify-between gap-4"
             >
               <div className="space-y-2">
                 <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
@@ -103,10 +201,12 @@ export const ResourcesPage: React.FC<ResourcesPageProps> = ({ faq, onSelectSecti
       </section>
 
       {/* Complete CAD Sheet Index */}
-      <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0f172a] overflow-hidden">
-        <div className="border-b border-slate-200 dark:border-slate-800 px-6 py-5 sm:px-8 flex flex-wrap items-center justify-between gap-3">
+      <section className="rounded-2xl border border-slate-200 dark:border-white/[0.09] bg-white dark:bg-[#080d18] overflow-hidden">
+        <div className="border-b border-slate-200 dark:border-white/[0.08] px-6 py-5 sm:px-8 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="text-xs font-medium text-sky-700 dark:text-sky-400">Drawing register</p>
+            <p className="font-mono-data text-[11px] uppercase tracking-wider font-semibold text-sky-700 dark:text-sky-400">
+              Drawing register
+            </p>
             <h2 className="mt-0.5 text-xl font-bold text-slate-900 dark:text-white">
               Vector CAD sheet index (TRIDAR-01 to TRIDAR-10)
             </h2>
@@ -122,16 +222,16 @@ export const ResourcesPage: React.FC<ResourcesPageProps> = ({ faq, onSelectSecti
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs sm:text-sm">
             <thead>
-              <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 text-xs font-semibold text-slate-600 dark:text-slate-400">
+              <tr className="border-b border-slate-200 dark:border-white/[0.08] bg-slate-50 dark:bg-[#0b1120] text-xs font-semibold text-slate-600 dark:text-slate-400">
                 <th className="py-3 px-6">Sheet</th>
                 <th className="py-3 px-6">Title</th>
                 <th className="py-3 px-6">Discipline</th>
                 <th className="py-3 px-6 text-right">Scale</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+            <tbody className="divide-y divide-slate-200 dark:divide-white/[0.06]">
               {TRIDAR_CAD_SHEETS.map((sheet) => (
-                <tr key={sheet.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/30">
+                <tr key={sheet.id} className="hover:bg-slate-50/70 dark:hover:bg-white/[0.03]">
                   <td className="py-3 px-6 font-mono-data font-semibold text-sky-700 dark:text-sky-400 whitespace-nowrap">
                     {sheet.code}
                   </td>
@@ -148,10 +248,12 @@ export const ResourcesPage: React.FC<ResourcesPageProps> = ({ faq, onSelectSecti
       </section>
 
       {/* Interactive Pre-Flight Checklist */}
-      <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0f172a] p-6 sm:p-8 space-y-4">
+      <section className="rounded-2xl border border-slate-200 dark:border-white/[0.09] bg-white dark:bg-[#080d18] p-6 sm:p-8 space-y-4">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <div>
-            <p className="text-xs font-medium text-sky-700 dark:text-sky-400">Interactive safety tool</p>
+            <p className="font-mono-data text-[11px] uppercase tracking-wider font-semibold text-sky-700 dark:text-sky-400">
+              Interactive safety tool
+            </p>
             <h2 className="mt-0.5 text-xl font-bold text-slate-900 dark:text-white">
               Site pre-flight checklist
             </h2>
@@ -164,13 +266,13 @@ export const ResourcesPage: React.FC<ResourcesPageProps> = ({ faq, onSelectSecti
           {PREFLIGHT_CHECKS.map((item, idx) => (
             <label
               key={item}
-              className="flex items-start gap-2.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50 p-3.5 cursor-pointer"
+              className="flex items-start gap-2.5 rounded-xl border border-slate-200 dark:border-white/[0.08] bg-slate-50/70 dark:bg-[#0c1322] p-3.5 cursor-pointer"
             >
               <input
                 type="checkbox"
                 checked={checked[idx]}
                 onChange={() => toggleCheck(idx)}
-                className="mt-0.5 accent-sky-700"
+                className="mt-0.5 accent-sky-600"
               />
               <span className={checked[idx] ? 'line-through text-slate-400' : 'text-slate-800 dark:text-slate-200'}>
                 {item}
@@ -180,10 +282,12 @@ export const ResourcesPage: React.FC<ResourcesPageProps> = ({ faq, onSelectSecti
         </div>
       </section>
 
-      {/* Sanitized Technical FAQ */}
-      <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0f172a] p-6 sm:p-10 space-y-6">
+      {/* Technical FAQ */}
+      <section className="rounded-2xl border border-slate-200 dark:border-white/[0.09] bg-white dark:bg-[#080d18] p-6 sm:p-10 space-y-6">
         <div>
-          <p className="text-xs font-medium text-sky-700 dark:text-sky-400">Frequently asked questions</p>
+          <p className="font-mono-data text-[11px] uppercase tracking-wider font-semibold text-sky-700 dark:text-sky-400">
+            Frequently asked questions
+          </p>
           <h2 className="mt-1 text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
             Technical &amp; regulatory overview
           </h2>
@@ -195,10 +299,10 @@ export const ResourcesPage: React.FC<ResourcesPageProps> = ({ faq, onSelectSecti
             return (
               <div
                 key={item.q}
-                className={`rounded-lg border transition-colors ${
+                className={`rounded-xl border transition-colors ${
                   isOpen
-                    ? 'border-sky-700/50 dark:border-sky-400/50 bg-sky-50/40 dark:bg-sky-950/20'
-                    : 'border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/40'
+                    ? 'border-sky-600/50 dark:border-sky-400/50 bg-sky-50/40 dark:bg-sky-500/[0.07]'
+                    : 'border-slate-200 dark:border-white/[0.08] bg-slate-50/70 dark:bg-[#0c1322]'
                 }`}
               >
                 <button
@@ -230,7 +334,7 @@ export const ResourcesPage: React.FC<ResourcesPageProps> = ({ faq, onSelectSecti
         <button
           type="button"
           onClick={() => onSelectSection(6)}
-          className="inline-flex items-center gap-2 rounded-md border border-slate-300 dark:border-slate-700 px-5 py-2.5 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+          className="inline-flex items-center gap-2 rounded-lg border border-slate-300 dark:border-white/[0.14] px-5 py-2.5 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/[0.06] transition-colors cursor-pointer"
         >
           <ArrowLeft className="h-4 w-4" />
           06 · Development
@@ -238,7 +342,7 @@ export const ResourcesPage: React.FC<ResourcesPageProps> = ({ faq, onSelectSecti
         <button
           type="button"
           onClick={() => onSelectSection(8)}
-          className="inline-flex items-center gap-2 rounded-md bg-slate-900 dark:bg-sky-600 hover:bg-slate-800 dark:hover:bg-sky-500 px-6 py-3 text-sm font-semibold text-white transition-colors cursor-pointer"
+          className="inline-flex items-center gap-2 rounded-lg bg-slate-900 dark:bg-white hover:bg-slate-800 dark:hover:bg-slate-200 px-6 py-3 text-sm font-semibold text-white dark:text-slate-950 transition-colors cursor-pointer"
         >
           08 · Team &amp; Contact
           <ArrowRight className="h-4 w-4" />

@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowRight, Radio } from 'lucide-react';
 import type { ProjectData } from '../../types';
 import { PointCloudBridge } from '../PointCloudBridge';
+import { TrustStrip } from '../TrustStrip';
 import { WorkbookPreview } from '../WorkbookPreview';
 import {
   LiveStructureInspector,
@@ -639,6 +640,9 @@ export const HomePage: React.FC<HomePageProps> = ({ data, dark, onSelectSection 
           </div>
         </div>
       </section>
+
+      {/* Institutional Trust & Engineering Verification Strip */}
+      <TrustStrip />
 
       {/* BAND 2: Interactive 6-Structure Real-Time Drone Inspection Demo */}
       <section ref={demoSectionRef} className="space-y-6 scroll-mt-24">

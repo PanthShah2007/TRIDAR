@@ -1,15 +1,18 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   CheckCircle2,
+  Download,
   Eye,
   Layers,
   Pause,
   Play,
   RotateCcw,
   ScanLine,
+  SlidersHorizontal,
   Thermometer,
   ZoomIn,
 } from 'lucide-react';
+import { downloadDefectRegisterCsv } from '../utils/reportExports';
 
 export type InspectionSensor = 'rgb' | 'thermal' | 'lidar';
 export type ChangeSeverity = 'Monitor' | 'Watch' | 'Action';
@@ -164,7 +167,8 @@ export const LiveStructureInspector: React.FC<LiveStructureInspectorProps> = ({
   onSelectStructure,
 }) => {
   const [sensor, setSensor] = useState<InspectionSensor>('rgb');
-  const [viewPass, setViewPass] = useState<'current' | 'baseline'>('current');
+  const [viewPass, setViewPass] = useState<'current' | 'baseline' | 'split'>('current');
+  const [splitPct, setSplitPct] = useState<number>(50);
   const [playing, setPlaying] = useState<boolean>(true);
   const [speed, setSpeed] = useState<1 | 2>(1);
   const [closeZoom, setCloseZoom] = useState<boolean>(true);
@@ -410,6 +414,50 @@ export const LiveStructureInspector: React.FC<LiveStructureInspectorProps> = ({
               />
             )}
 
+            {/* Draggable Before-vs-After Split Comparison Overlay */}
+            {viewPass === 'split' && (
+              <div className="absolute inset-0 z-30 select-none">
+                {/* Left clipped Baseline photo */}
+                <div
+                  className="absolute inset-0 overflow-hidden pointer-events-none"
+                  style={{ clipPath: `inset(0 ${100 - splitPct}% 0 0)` }}
+                >
+                  <img
+                    src={structure.image}
+                    alt={`${structure.baselineLabel} reference`}
+                    referrerPolicy="no-referrer"
+                    className="h-full w-full object-cover grayscale-[70%] contrast-[0.92] brightness-[0.92]"
+                  />
+                  <span className="absolute top-3 left-3 rounded-md bg-slate-950/80 border border-white/20 px-2.5 py-1 font-mono-data text-[10px] font-semibold uppercase tracking-wider text-slate-200">
+                    {structure.baselineLabel} (Prev)
+                  </span>
+                </div>
+                <span className="pointer-events-none absolute top-3 right-3 rounded-md bg-slate-950/80 border border-sky-400/50 px-2.5 py-1 font-mono-data text-[10px] font-semibold uppercase tracking-wider text-sky-300">
+                  {structure.currentLabel} ({sensor.toUpperCase()})
+                </span>
+                {/* Vertical divider line & handle */}
+                <div
+                  aria-hidden="true"
+                  style={{ left: `${splitPct}%` }}
+                  className="pointer-events-none absolute inset-y-0 -translate-x-1/2 w-[2px] bg-sky-400 shadow-[0_0_12px_#38bdf8]"
+                >
+                  <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-full border-2 border-sky-300 bg-slate-950/90 text-sky-300 shadow-lg">
+                    <SlidersHorizontal className="h-3.5 w-3.5" />
+                  </div>
+                </div>
+                {/* Accessible range slider spanning entire stage */}
+                <input
+                  type="range"
+                  min={8}
+                  max={92}
+                  value={splitPct}
+                  onChange={(e) => setSplitPct(Number(e.target.value))}
+                  aria-label="Drag to compare baseline and current inspection"
+                  className="absolute inset-0 h-full w-full opacity-0 cursor-ew-resize"
+                />
+              </div>
+            )}
+
             {/* SVG Flight Path, Sensor Fan & Drone Reticle */}
             <svg
               viewBox="0 0 100 100"
@@ -621,7 +669,7 @@ export const LiveStructureInspector: React.FC<LiveStructureInspectorProps> = ({
                 })}
               </div>
 
-              {/* Baseline vs Current comparison toggle */}
+              {/* Baseline vs Current vs Split Slider toggle */}
               <div className="flex items-center gap-1 rounded-lg bg-slate-200/70 dark:bg-white/[0.06] p-1">
                 <button
                   type="button"
@@ -644,6 +692,21 @@ export const LiveStructureInspector: React.FC<LiveStructureInspectorProps> = ({
                   }`}
                 >
                   {structure.currentLabel}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setViewPass('split');
+                    setPlaying(false);
+                  }}
+                  className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1.5 text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                    viewPass === 'split'
+                      ? 'bg-sky-600 dark:bg-sky-400 text-white dark:text-slate-950 shadow-sm'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                  }`}
+                >
+                  <SlidersHorizontal className="h-3 w-3" />
+                  Split
                 </button>
               </div>
             </div>
@@ -792,12 +855,38 @@ export const LiveStructureInspector: React.FC<LiveStructureInspectorProps> = ({
             })}
           </div>
 
-          <div className="border-t border-slate-200 dark:border-white/[0.08] bg-slate-50 dark:bg-[#0b1120] px-5 py-3.5 flex items-start gap-2.5 text-[11px] text-slate-600 dark:text-slate-400">
-            <CheckCircle2 className="h-4 w-4 shrink-0 text-sky-600 dark:text-sky-400 mt-0.5" />
-            <p className="leading-relaxed">
-              <strong className="text-slate-900 dark:text-slate-200 font-semibold">Output:</strong>{' '}
-              {structure.deliverable}. Sample values illustrate change-tracking format.
-            </p>
+          <div className="border-t border-slate-200 dark:border-white/[0.08] bg-slate-50 dark:bg-[#0b1120] px-5 py-3.5 space-y-2.5 text-[11px] text-slate-600 dark:text-slate-400">
+            <div className="flex items-start gap-2.5">
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-sky-600 dark:text-sky-400 mt-0.5" />
+              <p className="leading-relaxed">
+                <strong className="text-slate-900 dark:text-slate-200 font-semibold">Output:</strong>{' '}
+                {structure.deliverable}.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() =>
+                downloadDefectRegisterCsv(
+                  `tridar-defects-${structure.id}.csv`,
+                  structure.changes.map((c) => ({
+                    id: c.id,
+                    structure: structure.title,
+                    zone: c.zone,
+                    changeType: c.changeType,
+                    baseline: c.baseline,
+                    current: c.current,
+                    delta: c.delta,
+                    sensor: c.sensor,
+                    severity: c.severity,
+                    detail: c.detail,
+                  }))
+                )
+              }
+              className="w-full inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 dark:border-white/[0.14] bg-white dark:bg-white/[0.04] hover:bg-slate-100 dark:hover:bg-white/[0.09] px-3 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100 transition-colors cursor-pointer"
+            >
+              <Download className="h-3.5 w-3.5 text-sky-600 dark:text-sky-400" />
+              Export Defect Register (CSV)
+            </button>
           </div>
         </div>
       </div>
